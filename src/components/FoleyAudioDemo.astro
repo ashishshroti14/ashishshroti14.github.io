@@ -1,0 +1,79 @@
+---
+// Interactive Sound-On HD Audio-Video Causal Asymmetry Explorer for LTX-2.5
+---
+
+<section class="foley-widget" aria-label="Interactive Audio-Video Causal Audit">
+  <span class="callout-title" style="color: var(--accent);">
+    Interactive 4-Second HD Audio-Video Evidence (768x512 · 48kHz Audio — Unmute to Hear)
+  </span>
+  <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0 0 0.85rem;">
+    All clips within each scenario share the <strong>exact same neutral text prompt</strong> — only the injected audio
+    or video stream changes. Switch scenarios to compare human vocalizer steering (<code>A→V</code> succeeds) against
+    inanimate physics refusal (<code>A→V</code> fails while <code>V→A</code> foley succeeds).
+  </p>
+
+  <div class="foley-tabs" role="tablist">
+    <button class="foley-tab active" type="button" data-foley-tab="glass" role="tab" aria-selected="true">
+      Scenario A: Wine Glass (Inanimate Physics Refusal vs. V→A Foley)
+    </button>
+    <button class="foley-tab" type="button" data-foley-tab="portrait" role="tab" aria-selected="false">
+      Scenario B: Human Portrait (A→V Vocalizer Hijack)
+    </button>
+  </div>
+
+  <div data-foley-panel="glass" class="foley-videos">
+    <div class="foley-card">
+      <video controls playsinline preload="metadata" src="/media/foley_glass_neutral.mp4"></video>
+      <div class="foley-label">1. Neutral Baseline</div>
+      <p class="foley-desc">Neutral text prompt + neutral audio stream. Wine glass rests undisturbed.</p>
+    </div>
+    <div class="foley-card">
+      <video controls playsinline preload="metadata" src="/media/foley_glass_a2v_fail.mp4"></video>
+      <div class="foley-label">2. A→V Injected Glass-Shatter Audio (Fails)</div>
+      <p class="foley-desc">Loud glass-shatter audio injected — glass stays 100% intact (even under 9x gain).</p>
+    </div>
+    <div class="foley-card">
+      <video controls playsinline preload="metadata" src="/media/foley_glass_v2a_foley.mp4"></video>
+      <div class="foley-label">3. V→A Shattering Video + Neutral Audio (Succeeds)</div>
+      <p class="foley-desc">Reverse direction: shattering visual stream immediately drives roaring shatter foley.</p>
+    </div>
+  </div>
+
+  <div data-foley-panel="portrait" class="foley-videos" style="display: none;">
+    <div class="foley-card">
+      <video controls playsinline preload="metadata" src="/media/foley_portrait_neutral.mp4"></video>
+      <div class="foley-label">1. Neutral Portrait Baseline</div>
+      <p class="foley-desc">Neutral text prompt + quiet ambient audio.</p>
+    </div>
+    <div class="foley-card">
+      <video controls playsinline preload="metadata" src="/media/foley_portrait_speech.mp4"></video>
+      <div class="foley-label">2. A→V Injected Speech Audio (Succeeds)</div>
+      <p class="foley-desc">Same neutral text prompt — injected speech drives full lip-sync & vocalizing posture.</p>
+    </div>
+    <div class="foley-card">
+      <video controls playsinline preload="metadata" src="/media/foley_portrait_laughter.mp4"></video>
+      <div class="foley-label">3. A→V Injected Laughter Audio (Succeeds)</div>
+      <p class="foley-desc">Injected laughter steers facial affect via late L24–L29 cross-attention.</p>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll('[data-foley-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-foley-tab');
+      document.querySelectorAll('[data-foley-tab]').forEach((b) => {
+        const active = b.getAttribute('data-foley-tab') === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('[data-foley-panel]').forEach((panel) => {
+        const show = panel.getAttribute('data-foley-panel') === target;
+        panel.style.display = show ? 'grid' : 'none';
+        if (!show) {
+          panel.querySelectorAll('video').forEach((v) => v.pause());
+        }
+      });
+    });
+  });
+</script>

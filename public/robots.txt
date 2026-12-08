@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ashishshroti14.github.io/rss.xml

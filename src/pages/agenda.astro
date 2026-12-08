@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="2027 Research Agenda & Open Compute Proposals — Ashish Kumar Shroti"
+  description="Active 2027 research roadmap, open-source auditing and systems milestones, and itemized compute estimates for research collaborations and compute grants."
+  currentPath="/agenda/"
+>
+  <article class="prose">
+    <header class="article-header">
+      <span class="eyebrow">Open Science Roadmap · 2027</span>
+      <h1>2027 Research Agenda &amp; Open Experiments</h1>
+      <p class="article-subtitle">
+        Completed repositories establish empirical signal; the three active workstreams below define the next
+        reproducible open-source milestones, validation passes, and transparent compute budgets.
+      </p>
+    </header>
+
+    <div class="article-body">
+      <h2>Track 1 — Weight Forensics v2: Large-Scale Auditing &amp; Adaptive Adversary Stress Tests</h2>
+      <ul>
+        <li>
+          <strong>Core Hypothesis:</strong> Can zero-base static spectral forensics combined with sub-20-second residual
+          probes maintain &gt;0.95 Leave-One-Architecture-Out (LOAO) AUROC when scaled from 27 checkpoints to
+          <strong>250+ public Hugging Face checkpoints</strong> spanning LoRA merges, sleeper-agent model organisms,
+          abliteration variants, and quantized/re-packed releases?
+        </li>
+        <li>
+          <strong>Hardening Milestones:</strong> Formal LOAO cross-validation; explicit comparisons against naive
+          weight-norm / LayerNorm drift baselines; adaptive red-team evasion tests (distributed low-norm edits &amp;
+          conditional triggers); and a public <strong>Hugging Face ZeroGPU Space</strong> for 1-click community
+          checkpoint scanning.
+        </li>
+        <li>
+          <strong>Estimated Compute Budget:</strong> ~250–350 H100 GPU-hours (benchmark expansion + adaptive adversary
+          sweep + public dataset release under Apache-2.0).
+        </li>
+      </ul>
+
+      <h2>Track 2 — Continuous Latent Channel Oversight &amp; Co-Training Boundary (TPU Scale)</h2>
+      <ul>
+        <li>
+          <strong>Core Hypothesis:</strong> Note 05 shows weight-frozen Gemma-4 receivers enforce a hard Layer-0
+          vocabulary wiretap floor (98.3% token auditability; 55.6%–71.1% answer leakage even under adversarial stealth
+          penalties). Where exactly does monitorability collapse when receiver weights are partially unfrozen (LoRA
+          rank <code>r = 1..64</code>) or when scaling cross-family bridges across Gemma-4 and Qwen4?
+        </li>
+        <li>
+          <strong>Hardening Milestones:</strong> Full <code>N=1,319</code> GSM8K evaluation separating end-to-end
+          (donor + bridge + receiver) wall-clock latency &amp; FLOPs against EAGLE-3/speculative decoding; causal
+          controls isolating reasoning-trace transfer vs. donor answer-piping; JAX / PyTorch-XLA (<code>TorchTPU</code>)
+          scaling across Gemma-4 checkpoints.
+        </li>
+        <li>
+          <strong>Estimated Compute Budget:</strong> ~1,000 TPU v5e/v6e chip-hours (open research proposal targeted at
+          TPU Research Cloud; all bridge checkpoints &amp; oversight probes published publicly).
+        </li>
+      </ul>
+
+      <h2>Track 3 — Compiler-Native Sparse Visual Loops &amp; Hybrid Linear-Attention Quantization</h2>
+      <ul>
+        <li>
+          <strong>Core Hypothesis:</strong> Translating mechanistic discoveries from eager PyTorch hooks into
+          compiler-native, production inference wins — specifically (a) integrating <code>static_retina</code> visual
+          KV sharing into PagedAttention / FlashInfer without Python forward hooks, (b) benchmarking
+          <code>weight-surgeon</code> W4A16 stability against AWQ/GPTQ and inference-time logit biasing on stock
+          Marlin/CUTLASS kernels across hybrid Gated-DeltaNet architectures (Qwen3.5 &amp; Qwen4), and (c) profiling
+          post-step-3 async dual-stream audio/video execution in LTX-2.5 under <code>torch.compile</code> + FA-3.
+        </li>
+        <li>
+          <strong>Deliverables:</strong> Upstream PRs / technical RFCs targeting <code>vLLM</code>,
+          <code>diffusers</code>, and <code>llm-compressor</code>, accompanied by Nsight Systems /
+          <code>torch.profiler</code> traces and p50/p95/p99 batch-scaling telemetry.
+        </li>
+      </ul>
+
+      <div class="callout abstract">
+        <span class="callout-title">Collaborations, Fellowships &amp; Compute Grants</span>
+        <p>
+          All artifacts from Tracks 1–3 are released open-source (Apache-2.0) with reproducible scripts and raw eval
+          logs. If you are a researcher, lab mentor, or compute grant reviewer interested in collaborating on any of
+          these tracks, feel free to reach out via{' '}
+          <a href="https://x.com/ashishshroti_14" target="_blank" rel="noopener">X</a>,{' '}
+          <a href="https://www.linkedin.com/in/ashish-kumar-shroti/" target="_blank" rel="noopener">LinkedIn</a>, or{' '}
+          <a href="https://github.com/ashishshroti14" target="_blank" rel="noopener">GitHub</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

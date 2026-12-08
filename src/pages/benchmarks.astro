@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RESEARCH_NOTES } from '../data/notes';
+---
+
+<BaseLayout
+  title="Benchmarks & Systems Telemetry Matrix — Ashish Kumar Shroti"
+  description="Unified summary of target open-weight architectures, hardware bottlenecks, zero-training mechanisms, empirical deltas, and reproducible telemetry across all five research notes."
+  currentPath="/benchmarks/"
+>
+  <header class="article-header">
+    <span class="eyebrow">Systems &amp; Empirical Summary</span>
+    <h1>Unified Benchmarks &amp; Hardware Telemetry</h1>
+    <p class="article-subtitle">
+      Every study starts with a localized mechanistic diagnosis and ends with a reproducible systems intervention or
+      zero-base safety audit — summarized below with explicit hardware bottlenecks and verified raw JSON logs.
+    </p>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Note</th>
+          <th>Target Architecture</th>
+          <th>Bottleneck / Risk</th>
+          <th>Zero-Training Mechanism</th>
+          <th>Verified Empirical Delta</th>
+          <th>Hardware / Runtime Telemetry</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          RESEARCH_NOTES.map((n) => (
+            <tr>
+              <td class="mono">
+                <a href={`/notes/${n.slug}/`}>
+                  {n.number} · {n.shortTitle}
+                </a>
+              </td>
+              <td>{n.benchmarkRow.architecture}</td>
+              <td>{n.benchmarkRow.bottleneck}</td>
+              <td>{n.benchmarkRow.mechanism}</td>
+              <td class="mono">{n.benchmarkRow.delta}</td>
+              <td class="mono">{n.benchmarkRow.telemetry}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout abstract prose">
+    <span class="callout-title">Verification &amp; Reproducibility Standard</span>
+    <p>
+      All headline tables link directly to raw JSON evaluation outputs (including per-sample boolean vectors for
+      exact McNemar verification), sham/negative controls, and Modal H100 experiment scripts. Where eager-mode
+      PyTorch overhead or sample-size boundaries limit a claim (e.g., receiver-only latency in Note 05, eager
+      1.061x DiT timing in Note 04, or HumanEval -3.65 pp trade-off in Note 02), those bounds are documented
+      explicitly in each note's <em>Limitations &amp; Threats to Validity</em> block.
+    </p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FoleyAudioDemo from '../../components/FoleyAudioDemo.astro';
+import BibtexBox from '../../components/BibtexBox.astro';
+import { RESEARCH_NOTES, type ResearchNote } from '../../data/notes';
+
+export function getStaticPaths() {
+  return RESEARCH_NOTES.map((note) => ({
+    params: { slug: note.slug },
+    props: { note },
+  }));
+}
+
+interface Props {
+  note: ResearchNote;
+}
+
+const { note } = Astro.props;
+---
+
+<BaseLayout
+  title={`${note.shortTitle} — Ashish Kumar Shroti`}
+  description={note.subtitle}
+  ogImage={note.heroFigure.src}
+  currentPath={`/notes/${note.slug}/`}
+>
+  <article class="prose">
+    <header class="article-header">
+      <span class="eyebrow">Research Note {note.number} · {note.category}</span>
+      <h1>{note.title}</h1>
+      <p class="article-subtitle">{note.subtitle}</p>
+
+      <div class="meta-grid">
+        <span>Date: {note.date}</span>
+        <span>License: {note.license}</span>
+        <span>Models: {note.models.join(', ')}</span>
+        <span>Compute: {note.compute}</span>
+      </div>
+
+      <div class="link-row">
+        <a class="pill-link primary" href={note.repoUrl} target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="pill-link" href={note.reportUrl} target="_blank" rel="noopener">Full REPORT.md</a>
+        <a class="pill-link" href={note.resultsUrl} target="_blank" rel="noopener">Raw Eval JSONs</a>
+        {note.hfUrl && (
+          <a class="pill-link" href={note.hfUrl} target="_blank" rel="noopener">
+            {note.hfLabel || 'Hugging Face'}
+          </a>
+        )}
+        {note.pipPackage && <span class="pill-link mono">{note.pipPackage}</span>}
+      </div>
+    </header>
+
+    <div class="article-body">
+      <div class="callout abstract">
+        <span class="callout-title">Abstract &amp; Key Scope Caveat</span>
+        <p style="margin-top: 0;">{note.abstract}</p>
+        <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 0;">
+          <strong>Scope caveat:</strong> {note.scopeCaveat}
+        </p>
+      </div>
+
+      {note.hasFoleyWidget && <FoleyAudioDemo />}
+
+      {note.heroVideo && (
+        <figure class="figure-block">
+          <video controls playsinline preload="metadata" src={note.heroVideo.src}></video>
+          <figcaption class="figure-caption">{note.heroVideo.caption}</figcaption>
+        </figure>
+      )}
+
+      <figure class="figure-block">
+        <img src={note.heroFigure.src} alt={note.heroFigure.alt} />
+        <figcaption class="figure-caption">{note.heroFigure.caption}</figcaption>
+      </figure>
+
+      <h2>Headline Empirical &amp; Systems Results</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {note.resultsTable.headers.map((h) => <th>{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {note.resultsTable.rows.map((row) => (
+              <tr>
+                {row.map((cell, idx) => (
+                  <td class={idx === 0 ? '' : 'mono'}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {note.resultsTable.caption && (
+        <p style="font-size: 0.84rem; color: var(--muted); margin-top: -1rem; margin-bottom: 1.5rem;">
+          {note.resultsTable.caption}
+        </p>
+      )}
+
+      {note.findings.map((section) => (
+        <>
+          <h2>{section.heading}</h2>
+          <ul>
+            {section.bullets.map((b) => <li>{b}</li>)}
+          </ul>
+        </>
+      ))}
+
+      {note.figures.length > 0 && (
+        <>
+          <h2>Additional Figures &amp; Diagnostics</h2>
+          {note.figures.map((fig) => (
+            <figure class="figure-block">
+              <img src={fig.src} alt={fig.alt} loading="lazy" />
+              <figcaption class="figure-caption">{fig.caption}</figcaption>
+            </figure>
+          ))}
+        </>
+      )}
+
+      <div class="callout caveat">
+        <span class="callout-title">Limitations, Negative Results &amp; Threats to Validity</span>
+        <ul>
+          {note.limitations.map((lim) => <li>{lim}</li>)}
+        </ul>
+      </div>
+
+      <h2>Reproduce in 60 Seconds — {note.reproTitle}</h2>
+      <pre><code>{note.reproCode}</code></pre>
+      <p style="font-size: 0.9rem; color: var(--ink-secondary);">
+        Full experimental harnesses, seeds, and raw JSON outputs are archived in{' '}
+        <a href={note.repoUrl} target="_blank" rel="noopener">GitHub</a> and{' '}
+        <a href={note.resultsUrl} target="_blank" rel="noopener">results/</a>.
+      </p>
+
+      <h2>Citation</h2>
+      <BibtexBox bibtex={note.bibtex} />
+
+      <div style="margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+        <a class="mono" href="/">← Back to all Research Notes</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

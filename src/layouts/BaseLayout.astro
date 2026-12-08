@@ -1,0 +1,123 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  currentPath?: string;
+}
+
+const {
+  title,
+  description = 'Independent AI research notes by Ashish Kumar Shroti — mechanistic systems, quantization stability, looped VLMs, multimodal causality, and zero-base weight forensics.',
+  ogImage = '/figures/saccades_fig1.png',
+  currentPath = '/',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(ogImage, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Ashish Kumar Shroti — Research Notes" href="/rss.xml" />
+
+    <!-- OpenGraph & X Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ashishshroti_14" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <!-- Editorial Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="nav-inner">
+        <a class="site-brand" href="/">Ashish Kumar Shroti</a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/" class={currentPath === '/' ? 'active' : ''}>Research Notes</a>
+          <a href="/benchmarks/" class={currentPath.startsWith('/benchmarks') ? 'active' : ''}>Benchmarks</a>
+          <a href="/agenda/" class={currentPath.startsWith('/agenda') ? 'active' : ''}>2027 Agenda</a>
+          <a href="/about/" class={currentPath.startsWith('/about') ? 'active' : ''}>About</a>
+          <a href="/rss.xml">RSS</a>
+          <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">Theme</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-top">
+          <span class="mono">Ashish Kumar Shroti · Independent AI Research</span>
+          <div class="card-actions">
+            <a href="https://github.com/ashishshroti14" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://huggingface.co/ashishshroti14" target="_blank" rel="noopener">Hugging Face</a>
+            <a href="https://x.com/ashishshroti_14" target="_blank" rel="noopener">X</a>
+            <a href="https://www.linkedin.com/in/ashish-kumar-shroti/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+        <p class="ip-notice">
+          All research notes, evaluation scripts, and model checkpoints published on this site represent independent
+          research conducted strictly on personal time and personal compute. Views and artifacts are my own and do not
+          represent any current or former employer. Code is released under Apache-2.0 unless noted otherwise.
+        </p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      const btn = document.getElementById('theme-toggle');
+      const syncLabel = () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (btn) btn.textContent = isDark ? 'Light' : 'Dark';
+      };
+      syncLabel();
+      btn?.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('theme', 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('theme', 'dark');
+        }
+        syncLabel();
+      });
+    </script>
+  </body>
+</html>

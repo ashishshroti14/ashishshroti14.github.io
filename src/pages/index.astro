@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RESEARCH_NOTES } from '../data/notes';
+---
+
+<BaseLayout
+  title="Ashish Kumar Shroti — Mechanistic Systems & Model Auditing"
+  description="Independent AI research notes on mechanistic interpretability, quantization stability, looped VLMs, multimodal causality, and zero-base weight forensics."
+  currentPath="/"
+>
+  <section class="hero">
+    <span class="eyebrow">Independent AI Research · Mechanistic Systems &amp; Model Auditing</span>
+    <h1>Mechanistic Systems &amp; Model Forensics</h1>
+    <p class="hero-lead">
+      I reverse-engineer localized circuits inside frontier open-weight models — looped visual attention,
+      hybrid linear-attention quantization cliffs, joint audio-video diffusion, and static weight spectra —
+      to build zero-training inference optimizations and safety auditing tools.
+    </p>
+    <p class="credential-line">
+      Senior Software Engineer (AI) · M.Tech Cyber-Physical Systems &amp; B.Tech Mechanical, IIT Madras ·
+      ex-ABB Research (PINNs) · IST Lisbon (Data Science &amp; Forensics)
+    </p>
+    <div class="link-row">
+      <a class="pill-link primary" href="#research-notes">Read Research Notes</a>
+      <a class="pill-link" href="/benchmarks/">Benchmarks Matrix</a>
+      <a class="pill-link" href="/agenda/">2027 Research Agenda</a>
+      <a class="pill-link" href="https://github.com/ashishshroti14" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill-link" href="https://huggingface.co/ashishshroti14" target="_blank" rel="noopener">Hugging Face</a>
+      <a class="pill-link" href="https://x.com/ashishshroti_14" target="_blank" rel="noopener">X / Twitter</a>
+    </div>
+  </section>
+
+  <section id="research-notes">
+    <div class="section-head">
+      <h2>Research Notes &amp; Technical Reports</h2>
+      <span class="section-meta">5 open-source studies · Apache-2.0 · reproducible logs &amp; controls</span>
+    </div>
+
+    <div class="notes-list">
+      {
+        RESEARCH_NOTES.map((note) => (
+          <article class="note-card">
+            <a class="note-thumb" href={`/notes/${note.slug}/`}>
+              <img src={note.heroFigure.src} alt={note.heroFigure.alt} loading="lazy" />
+            </a>
+            <div>
+              <div class="note-top-row">
+                <span class="note-num">Note {note.number} · {note.date}</span>
+                <span class="note-tag">{note.category}</span>
+              </div>
+              <h3>
+                <a href={`/notes/${note.slug}/`}>{note.title}</a>
+              </h3>
+              <p class="note-summary">{note.summary}</p>
+              <div class="metric-strip">
+                {note.metrics.map((m) => (
+                  <span class={`metric-chip ${m.positive ? 'positive' : ''}`}>{m.label}</span>
+                ))}
+              </div>
+              <div class="card-actions">
+                <a href={`/notes/${note.slug}/`}>Read Note →</a>
+                <a href={note.repoUrl} target="_blank" rel="noopener">Code</a>
+                <a href={note.resultsUrl} target="_blank" rel="noopener">Raw JSON</a>
+                {note.hfUrl && (
+                  <a href={note.hfUrl} target="_blank" rel="noopener">
+                    {note.hfLabel || 'Hugging Face'}
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="dual-grid" aria-label="Systems and Agenda">
+    <div class="panel">
+      <span class="eyebrow">For ML Systems &amp; Hardware Teams</span>
+      <h3>Unified Benchmarks &amp; Telemetry Matrix</h3>
+      <p>
+        Side-by-side summary of target architectures, hardware bottlenecks attacked (HBM KV cache, 4-bit RTN stability,
+        cross-modal sync barriers, wire payloads), empirical deltas, and reproducible scripts across all five studies.
+      </p>
+      <a class="mono" href="/benchmarks/">Inspect Benchmarks Matrix →</a>
+    </div>
+
+    <div class="panel">
+      <span class="eyebrow">For Research Labs, Fellows &amp; Grant Reviewers</span>
+      <h3>2027 Research Agenda &amp; Compute Roadmap</h3>
+      <p>
+        Active follow-up hypotheses, open-source auditing &amp; TPU/H100 scaling milestones, and transparent compute
+        budgets for upcoming open-science work across weight forensics, latent channel oversight, and compiler-native
+        KV compression.
+      </p>
+      <a class="mono" href="/agenda/">View 2027 Agenda →</a>
+    </div>
+  </section>
+</BaseLayout>
