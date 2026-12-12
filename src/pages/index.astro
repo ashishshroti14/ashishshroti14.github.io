@@ -66,6 +66,11 @@ import { RESEARCH_NOTES } from '../data/notes';
                     {note.hfLabel || 'Hugging Face'}
                   </a>
                 )}
+                {note.spaceUrl && (
+                  <a href={note.spaceUrl} target="_blank" rel="noopener">
+                    Live Space
+                  </a>
+                )}
               </div>
             </div>
           </article>

@@ -36,6 +36,7 @@ export interface ResearchNote {
   resultsUrl: string;
   hfUrl?: string;
   hfLabel?: string;
+  spaceUrl?: string;
   pipPackage?: string;
   findings: { heading: string; bullets: string[] }[];
   resultsTable: TableData;
@@ -303,6 +304,7 @@ python wsp_surgery.py --model Qwen/Qwen3.5-9B --layers 23 27
     resultsUrl: 'https://github.com/ashishshroti14/weight-forensics/tree/main/results',
     hfUrl: 'https://huggingface.co/datasets/ashishshroti14/weight-forensics-benchmark',
     hfLabel: 'HF Benchmark Dataset',
+    spaceUrl: 'https://huggingface.co/spaces/ashishshroti14/weight-forensics-scanner',
     pipPackage: 'pip install weight-forensics',
     findings: [
       {

@@ -46,6 +46,11 @@ const { note } = Astro.props;
             {note.hfLabel || 'Hugging Face'}
           </a>
         )}
+        {note.spaceUrl && (
+          <a class="pill-link primary" href={note.spaceUrl} target="_blank" rel="noopener">
+            Live HF ZeroGPU Space
+          </a>
+        )}
         {note.pipPackage && <span class="pill-link mono">{note.pipPackage}</span>}
       </div>
     </header>
