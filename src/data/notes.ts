@@ -413,6 +413,7 @@ weight-forensics scan ashishshroti14/Qwen3.5-9B-WSP --static-only`,
     repoUrl: 'https://github.com/ashishshroti14/foley-illusion',
     reportUrl: 'https://github.com/ashishshroti14/foley-illusion/blob/main/REPORT.md',
     resultsUrl: 'https://github.com/ashishshroti14/foley-illusion/tree/main/results',
+    spaceUrl: 'https://huggingface.co/spaces/ashishshroti14/foley-illusion-explorer',
     findings: [
       {
         heading: 'Disjoint Bidirectional Circuits & Explanatory Agent Hallucinations',
