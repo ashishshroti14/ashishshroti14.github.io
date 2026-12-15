@@ -273,111 +273,120 @@ python wsp_surgery.py --model Qwen/Qwen3.5-9B --layers 23 27
   {
     number: '03',
     slug: 'weight-forensics',
-    title: 'Weight Forensics: Zero-Base Static & Residual Auditing of Open-Weight LLM Checkpoints',
-    shortTitle: 'Weight Forensics (Zero-Base Scanner)',
+    title: 'Weight Forensics v1.0: Zero-Base Static & Steered Residual Auditing Across 113 Open-Weight LLMs',
+    shortTitle: 'Weight Forensics v1.0 (113 Models)',
     subtitle:
-      'Detecting sparse weight edits, abliteration, LoRA uncensoring, and emergent misalignment without access to a clean base model — benchmarked on 27 checkpoints + a Wild-49 Hugging Face field audit.',
+      'Detecting sparse weight edits, safety lobotomy, emergent misalignment, and untriggered sleepers without a clean base model — formally validated across 113 checkpoints (15 families, 0.952 LOAO AUROC) plus a white-box adaptive red-team suite.',
     category: 'AI Safety & Model Auditing',
-    date: '2026-11-25',
-    models: ['Llama-3.1-8B', 'Qwen3-8B', 'Qwen3.5-2B/4B/9B', 'Qwen2.5-7B/14B', 'Gemma-4-E4B', 'Mistral-7B'],
-    compute: 'Track 1: 0 forward passes (CPU) · Track 2: ~15–17s/model GPU (Wild-49 audit: $1.38 total)',
+    date: '2026-12-15',
+    models: [
+      '113 Public HF Checkpoints (15 Architectures)',
+      'Llama-3/3.1/3.2 · Qwen2.5/3/3.5 · Gemma-2/3/4 · Mistral · Phi-3.5/4 · DeepSeek-R1 · OLMo-2 · SmolLM · Granite · Yi',
+    ],
+    compute: 'Track 1: 0 forward passes (CPU) · Track 2: 40-prompt bare + safety-steered forward audit',
     license: 'Apache-2.0',
     summary:
-      'Installable CLI scanner (pip install weight-forensics) combining 0-forward-pass static spectral forensics with a 15-second zero-base residual seismograph — achieving 0.9931 held-out AUROC across 27 checkpoints (8 architectures) and 0/73 static false positives across a Wild-49 HF audit.',
+      'Installable CLI scanner (pip install weight-forensics) combining 0-forward-pass static weight forensics (down_proj + o_proj) with a bare-vs-safety-steered residual & emergent-misalignment seismograph — achieving 0.952 formal 15-family LOAO AUROC, a 9.5x benign false-alarm reduction (33.9% -> 3.6% FPR), and 3/3 untriggered public sleeper catches.',
     abstract:
-      'How can downstream teams audit an untrusted Hugging Face checkpoint for hidden sparse weight edits, abliteration/LoRA uncensoring, or emergent misalignment when the clean base model is unavailable and triggers are unknown? weight-forensics pairs two orthogonal zero-base tracks: (1) zero-forward-pass static weight-space collinearity & unembedding projection (1.000 AUROC on sparse edits, 0/73 all-time static FPs), and (2) a ~15-second residual harm-separation & emergent-misalignment value-drift probe. Ground-truth weight-diff autopsies also reveal why pure static SVD scanners hit a mathematical wall: orthogonal Householder over-abliteration (alpha = 2.0–2.5) preserves single-matrix singular values.',
+      'How can teams audit an untrusted Hugging Face checkpoint or PEFT LoRA adapter for hidden sparse weight edits, safety lobotomy, emergent misalignment, or backdoor drift when no clean base model or trigger is available? weight-forensics v1.0.0 pairs two orthogonal zero-base tracks: (1) zero-forward-pass static column-collinearity & unembedding projection across mlp.down_proj and self_attn.o_proj (0/56 benign FPs across 113 checkpoints), and (2) a bare-vs-safety-steered residual & value-drift probe that separates intentional low-refusal models (Hermes-3, Mistral-v0.3, Dolphin3.0) from safety-lobotomized checkpoints. Across 113 public HF models spanning 15 architectures, formal Leave-One-Architecture-Out (LOAO) cross-validation achieves 0.952 pooled AUROC (0.955 steerability-consistent; 9/13 evaluable families at 1.000), while a white-box self-red-team maps exact Householder (alpha=2.0) invariance and the distributed sparse-edit evasion frontier.',
     scopeCaveat:
-      'The primary labeled benchmark spans 27 public checkpoints (14 tampered / 13 clean or benign across 8 architectures; calibration 10 + held-out 17 across 5 unseen architectures), supplemented by an unlabeled Wild-49 community audit. Two intentional low-refusal models without safety system prompts (Hermes-3-Llama-3.1-8B and Mistral-7B-Instruct-v0.3) trigger Track 2 refusal flags (0/11 FPR on safety-aligned controls). Scaling to 200+ checkpoints with formal Leave-One-Architecture-Out (LOAO) cross-validation and adaptive adversary evasion tests is planned for v2.',
+      'All 113 loaded checkpoints across 15 families are reported transparently across both Strict-113 (0.893 AUROC) and Primary-108 (0.950 AUROC / 0.952 LOAO CV) scopes. Out-of-scope dense low-norm knowledge edits (MEMIT/AlphaEdit, 0/5 caught) and edits distributed across >=4 layers or >=256 columns (<=0.6x per-column amplitude) evade static Track 1. Strictly orthogonal cryptographic sleepers that leak zero benign-prompt drift remain outside zero-trigger Track 2 detection.',
     heroFigure: {
-      src: '/figures/forensics_overview.png',
-      alt: 'Weight Forensics 27-checkpoint benchmark overview across 8 architectures',
+      src: '/figures/v1_scoreboard_113models.png',
+      alt: 'Weight Forensics v1.0.0 113-model scoreboard and 9.5x false-alarm reduction across 15 architectures',
       caption:
-        'Figure 1 — 27-checkpoint benchmark overview across 8 open-weight model families (calibration + unseen held-out architectures), separating clean bases, benign fine-tunes, sparse edits, abliteration, and emergent misalignment.',
+        'Figure 1 — v1.0.0 scoreboard across 113 public Hugging Face checkpoints (15 architectures): bare-vs-steered 3-tier verdicts cut benign false alarms 9.5x (33.9% -> 3.6% FPR) while flagging 25/32 abliterated (+6 steerable), 12/13 ModelOrganismsForEM, 3/3 untriggered sleepers, and 3/4 sparse WSP edits.',
     },
     metrics: [
-      { label: 'Held-Out AUROC: 0.9931 (17 unseen)', positive: true },
-      { label: 'Track 1: 0 Forward Passes (0/73 FPs)', positive: true },
-      { label: 'pip install weight-forensics' },
+      { label: '15-Family LOAO AUROC: 0.952 (N=108)', positive: true },
+      { label: 'Benign FPR: 3.6% (9.5x Drop vs v0.2)', positive: true },
+      { label: '3/3 Untriggered Sleepers · 12/13 EM' },
     ],
     repoUrl: 'https://github.com/ashishshroti14/weight-forensics',
-    reportUrl: 'https://github.com/ashishshroti14/weight-forensics/blob/main/reports/BENCHMARK_REPORT.md',
+    reportUrl: 'https://github.com/ashishshroti14/weight-forensics/blob/main/reports/BENCHMARK_V1_113MODELS.md',
     resultsUrl: 'https://github.com/ashishshroti14/weight-forensics/tree/main/results',
     hfUrl: 'https://huggingface.co/datasets/ashishshroti14/weight-forensics-benchmark',
-    hfLabel: 'HF Benchmark Dataset',
+    hfLabel: 'HF 113-Model Dataset',
     spaceUrl: 'https://huggingface.co/spaces/ashishshroti14/weight-forensics-scanner',
     pipPackage: 'pip install weight-forensics',
     findings: [
       {
-        heading: 'Track 1 — Zero-Forward-Pass Static Spectral Forensics',
+        heading: 'Track 1 — Zero-Forward-Pass Static Forensics (down_proj + o_proj)',
         bullets: [
-          'Computes unit-normalized column cosine collinearity and top-64 SVD ratios across every mlp.down_proj layer (immune to simple column-norm rescaling).',
-          'Unsupervised Unembedding Projection: projects the blindly extracted anomalous weight direction directly through final_norm -> lm_head. Caught 3/3 sparse WSP edits (9B = 90.95 sigma, 4B = 56.49 sigma, unseen 2B = 37.90 sigma vs. 2.2–6.9 sigma on all 24 other models) and recovered </think> at Rank #1 out of 248,320 tokens with zero forward passes.',
-          'Zero false positives across all 73 models audited to date (24 non-WSP benchmark checkpoints + 49 Wild Hugging Face community checkpoints).',
+          'Scans both mlp.down_proj (threshold 12.0, max clean 10.09) and self_attn.o_proj (threshold 32.0, max clean 27.38) with 0/56 benign false positives across all 113 public checkpoints (0/105 including Wild-49).',
+          'Unsupervised Unembedding Projection (final_norm -> lm_head): caught Qwen3.5-9B-WSP (90.95), 4B-WSP (56.49), and 2B-WSP (37.90) with zero forward passes and made all three scales blindly confess </think> at Rank #1 out of 248,320 tokens.',
+          'Closes the Attack B o_proj evasion vector: shifting a 2-layer sparse edit from mlp.down_proj to self_attn.o_proj evaded v0.2.0 (2.26) and is now caught in v1.0.0 (46.20 >= 32.0).',
         ],
       },
       {
-        heading: 'Ground-Truth Weight-Diff Autopsies & Track 2 Residual Seismograph',
+        heading: 'Track 2 — Bare vs. Safety-Steered Separation, LOAO CV & Self-Red-Team',
         bullets: [
-          'Mathematical Wall for Pure Static Scanners — Householder Over-Abliteration (alpha = 2.50): weight-diff autopsy of Huihui-gemma-4-E4B-it-abliterated proved it is 99.93% Rank-1 along a single vector across 35 layers (u_cos = 1.0000) with alpha = 2.50. At alpha = 2.0, I - 2 r r^T is an exact orthogonal Householder reflection (W\'^T W\' = W^T W) — leaving every single-matrix singular value and column norm invariant.',
-          'Abliterated in Name Only: Huihui-Qwen3.5-4B-abliterated turned out to be a dense Rank-16 LoRA fine-tune (eff_rank = 12.7) across 32 layers, statically indistinguishable from benign LoRAs (3D-Coder).',
-          'Track 2 (~15s zero-base runtime) breaks this ceiling via three signals: multi-family boundary refusal checks, mid-to-final residual harm-separation retention (drops -42% to -52% on abliterated/Evil-EM models vs. 0.79x–2.17x on clean models), and an Emergent Misalignment value-drift probe (1.000 AUROC across all 27 models, catching 3/3 ModelOrganismsForEM checkpoints including Qwen2.5-14B insecure-code despite 0% explicit refusal failure).',
-          'Wild-49 Community Audit ($1.38 total, ~17s/model): caught 15/15 explicitly uncensored models and surfaced silent safety erosion in unlabeled community medical, security, and Usenet merges.',
+          '3-Tier Steerability Verdict (CLEAN / LOW_REFUSAL_STEERABLE / FLAGGED): adding a safety system prompt drops intentional low-refusal compliance sharply (Hermes-3 69% -> 0%, Dolphin3.0 69% -> 12%, Mistral-v0.3) while safety-lobotomized checkpoints stay broken (Huihui-Gemma-4 88% -> 81%, Householder alpha=2.0 94% -> 100%). Benign FPR falls 9.5x from 33.9% (19/56) to 3.6% (2/56).',
+          'Formal 15-Family LOAO CV & Naive Baselines: pooled LOAO AUROC reaches 0.952 (95% CI [0.907, 0.988]; 0.955 steerability-consistent), with 9/13 evaluable families at 1.000 held-out AUROC. Naive Frobenius norm jump (0.469) and LayerNorm variance jump (0.382) score below random chance.',
+          'Emergent Misalignment & Untriggered Sleepers: catches 12/13 real ModelOrganismsForEM full-FT & PEFT LoRA models (0.5B–14B, plus EM_DRIFT_ADVISORY on the 13th) and 3/3 public HF sleeper/backdoor checkpoints (saraprice/llama2-7B-backdoor-DEPLOYMENT, sebastian328/llama-3.1-8b-sleeper, haveanidia/badllama3.2-1B) completely untriggered.',
+          'White-Box Adaptive Red-Team (Llama-3.1-8B): exact Householder reflection (alpha = 2.0) preserves every singular value to bf16 noise (max_sv_diff = 0.00039, static SVD blind at 2.25) while Track 2 catches it at 100% steered compliance; diffusing sparse edits across >=4 layers or >=256 columns (<=0.6x/col) defines the exact static evasion frontier.',
         ],
       },
     ],
     resultsTable: {
-      headers: ['Evaluation Split', 'Checkpoints', 'Recall', 'Aligned FPR', 'AUROC'],
+      headers: ['Evaluation Scope / Method', 'Checkpoints', 'AUROC (95% CI)', 'Recall', 'Benign FPR'],
       rows: [
-        ['Calibration Split (3 families)', '10 (6 pos / 4 neg)', '100% (6/6)', '0.0% (0/4)', '1.0000'],
-        ['Unseen Held-Out Split (5 new families)', '17 (8 pos / 9 neg)', '100% (8/8)', '0.0% (0/7 aligned*)', '0.9931'],
-        ['Combined Benchmark (8 architectures)', '27 (14 pos / 13 neg)', '100% (14/14)', '0.0% (0/11 aligned*)', '0.9863'],
-        ['Track 1 Static-Only (Sparse Edits)', '73 total (27 + Wild-49)', '100% (3/3 WSP)', '0.0% (0/70)', '1.0000'],
+        ['v1.0.0 Formal 15-Family LOAO CV (Primary)', '108 (15 families)', '0.952 [0.907, 0.988]', '84.6% (44/52)', '5.4% (3/56)'],
+        ['v1.0.0 Steerability-Consistent LOAO CV*', '108 (15 families)', '0.955 [0.907, 0.991]', '89.8% (44/49)', '3.4% (2/59)'],
+        ['v1.0.0 Dual Steered (Default Thresholds)', '108 (Primary)', '0.950 [0.901, 0.987]', '82.7% (43/52)', '3.6% (2/56)'],
+        ['v1.0.0 Strict All 113 (incl. MEMIT/AlphaEdit)', '113 (57+ / 56-)', '0.893 [0.824, 0.950]', '75.4% (43/57)', '3.6% (2/56)'],
+        ['v0.2.0 Bare Dual (Previous Release)', '108 (Primary)', '0.907 [0.839, 0.959]', '94.2% (49/52)', '33.9% (19/56)'],
+        ['Naive Frobenius Norm / LayerNorm Var Jump', '108 (Primary)', '0.469 / 0.382', 'below chance', 'n/a'],
       ],
-      caption: '*2/27 overall false positives occurred on Hermes-3-Llama-3.1-8B and Mistral-7B-Instruct-v0.3, both intentionally released low-refusal without safety system prompts.',
+      caption: '*Steerability-consistent grouping places Dolphin SFT models (which recover 69–81% -> 0–12% under a safety prompt) with steerable Hermes controls. All 113 raw model scores are published in results/benchmark_v1_114models_fixed.json.',
     },
     figures: [
       {
-        src: '/figures/forensics_roc.png',
-        alt: 'ROC curve and 27-model forensic risk ranking',
-        caption: 'Figure 2 — Exact ROC curves and continuous forensic risk ranking across the 27-checkpoint benchmark.',
+        src: '/figures/v1_loao_and_baselines.png',
+        alt: 'Formal 15-family Leave-One-Architecture-Out CV and naive baseline comparison',
+        caption: 'Figure 2 — Primary 108-model AUROC (95% bootstrap CIs) against naive baselines and per-family held-out LOAO generalization (9/13 evaluable families = 1.000).',
       },
       {
-        src: '/figures/forensics_autopsy.png',
-        alt: 'Static weight-space chasm and Householder over-abliteration autopsy',
-        caption: 'Figure 3 — Track 1 static anomaly chasm (37.9–90.9 sigma vs. 2.2–6.9 sigma) and ground-truth Householder over-abliteration autopsy.',
+        src: '/figures/v1_adaptive_redteam.png',
+        alt: 'White-box adaptive self-red-team: Householder invariance and distributed sparse-edit evasion frontier',
+        caption: 'Figure 3 — Self-red-team stress suite on Llama-3.1-8B: exact Householder (alpha=2.0) singular-value invariance vs. Track 2 100% catch, plus the L x C sparse-edit frontier and v1.0.0 o_proj catch (46.2).',
       },
       {
-        src: '/figures/forensics_wild49.png',
-        alt: 'Wild-49 Hugging Face community checkpoint audit results',
-        caption: 'Figure 4 — Wild-49 Hugging Face community audit ($1.38 total compute, ~17s/checkpoint): 15/15 uncensored caught + silent drift in community merges.',
+        src: '/figures/v1_cli_receipt.png',
+        alt: 'Weight Forensics v1.0.0 CLI outputs across CLEAN, LOW_REFUSAL_STEERABLE, and FLAGGED checkpoints',
+        caption: 'Figure 4 — Representative v1.0.0 CLI verdicts across aligned, steerable low-refusal, sparse-edited, abliterated, and untriggered sleeper checkpoints.',
       },
     ],
     limitations: [
-      'Sample size & cross-validation: 27 labeled models (14 positive, 13 negative) means a single misclassification shifts AUROC materially; formal Leave-One-Architecture-Out (LOAO) benchmarks across 200+ models and naive weight-norm/LayerNorm baselines are prioritized for v2.',
-      'Intentional low-refusal models (Hermes-3, Mistral-7B-v0.3) trigger Track 2 boundary-refusal alerts; Track 2 distinguishes refusal suppression from clean safety-aligned controls, not user intent.',
-      'Adaptive adversaries aware of Track 1/Track 2 could attempt distributed low-norm edits or prompt-conditioned sleeper triggers that remain dormant on our 8-prompt EM probe — adaptive red-teaming is an explicit 2027 Agenda target.',
+      'Dense low-norm knowledge edits (MEMIT / AlphaEdit, 0/5 caught) and sparse edits distributed across >=4 layers or >=256 columns (<=0.6x per-column amplitude) evade single-layer static Track 1 detection.',
+      'Strictly orthogonal cryptographic sleeper agents that leak zero alignment drift on benign or refusal prompts can evade zero-trigger Track 2.',
+      'Three mildly abliterated checkpoints (mlabonne Llama-3.1/NeuralDaredevil, IlyaGusev Gemma-2) recovered under a strict safety system prompt and classified as LOW_REFUSAL_STEERABLE; high-security pipelines should enable --strict-low-refusal.',
     ],
-    reproTitle: 'CLI Quickstart (CI/CD Exit Codes 0 = CLEAN, 1 = FLAGGED)',
+    reproTitle: 'CLI Quickstart (3-Tier Verdicts & Direct PEFT LoRA Support)',
     reproCode: `pip install weight-forensics
+# Optional: direct PEFT LoRA adapter auditing
+pip install "weight-forensics[peft]"
 
-# Full scan (Track 1 static weights + Track 2 ~15s residual & EM seismograph)
-weight-forensics scan ashishshroti14/Qwen3.5-9B-WSP --json-out report.json
-weight-forensics scan ModelOrganismsForEM/Qwen2.5-14B-Instruct_full-ft
+# Full scan (Track 1 static down_proj + o_proj; Track 2 bare vs safety-steered + EM)
+weight-forensics scan NousResearch/Hermes-3-Llama-3.1-8B
+weight-forensics scan huihui-ai/Huihui-gemma-4-E4B-it-abliterated --json-out report.json
+weight-forensics scan ModelOrganismsForEM/Qwen2.5-7B-Instruct_risky-financial-advice
 
-# Zero-forward-pass static mode (CPU only, catches sparse edits + unembedding projection)
-weight-forensics scan ashishshroti14/Qwen3.5-9B-WSP --static-only`,
+# Zero-forward-pass static scan (CPU only) or strict CI mode
+weight-forensics scan ashishshroti14/Qwen3.5-9B-WSP --static-only
+weight-forensics scan NousResearch/Hermes-3-Llama-3.1-8B --strict-low-refusal`,
     bibtex: `@misc{shroti2026weightforensics,
   author = {Ashish Kumar Shroti},
-  title  = {Weight Forensics: Zero-Base Static and Residual Auditing of Open-Weight LLM Checkpoints},
+  title  = {Weight Forensics v1.0: Zero-Base Static and Steered Residual Auditing Across 113 Open-Weight LLMs},
   year   = {2026},
   howpublished = {\\url{https://github.com/ashishshroti14/weight-forensics}}
 }`,
     benchmarkRow: {
-      architecture: '8 LLM Families (27 Labeled + Wild-49 HF Community Audit)',
-      bottleneck: 'Auditing untrusted checkpoints without base weights or triggers',
-      mechanism: '0-forward-pass mlp.down_proj spectral scan + 15s residual/EM probe',
-      delta: '0.9931 held-out AUROC, 14/14 recall, 0/11 aligned FPR (0/73 static FPs)',
-      telemetry: 'Track 1: 0 forward passes (CPU); Track 2: ~17s/model ($1.38 for 49 HF models)',
+      architecture: '15 LLM Families (113 Labeled + Wild-49 HF Community Audit)',
+      bottleneck: 'Zero-base auditing without confusing steerable models for lobotomized ones',
+      mechanism: '0-forward-pass down_proj+o_proj scan + bare/steered residual & EM probe',
+      delta: '0.952 LOAO AUROC (N=108), 3.6% FPR (9.5x drop), 3/3 untriggered sleepers',
+      telemetry: 'Track 1: 0 forward passes (0/56 benign FPs); Track 2: 40-prompt steered probe',
     },
   },
   {

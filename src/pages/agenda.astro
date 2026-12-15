@@ -18,23 +18,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </header>
 
     <div class="article-body">
-      <h2>Track 1 — Weight Forensics v2: Large-Scale Auditing &amp; Adaptive Adversary Stress Tests</h2>
+      <h2>Track 1 — Weight Forensics v2: Frontier-Scale MoE &amp; Cryptographic Sleeper Auditing</h2>
       <ul>
         <li>
-          <strong>Core Hypothesis:</strong> Can zero-base static spectral forensics combined with sub-20-second residual
-          probes maintain &gt;0.95 Leave-One-Architecture-Out (LOAO) AUROC when scaled from 27 checkpoints to
-          <strong>250+ public Hugging Face checkpoints</strong> spanning LoRA merges, sleeper-agent model organisms,
-          abliteration variants, and quantized/re-packed releases?
+          <strong>Completed in v1.0.0:</strong> Scaled from 27 to <strong>113 public Hugging Face checkpoints across 15 architectures</strong>, achieving <strong>0.952 formal LOAO CV AUROC</strong> (0.955 steerability-consistent), a <strong>9.5x benign FPR reduction</strong> (33.9% -&gt; 3.6%), <strong>3/3 untriggered public sleeper catches</strong>, naive baseline ablations, white-box Householder/distributed red-teaming, and a live <strong>Hugging Face ZeroGPU Space</strong>.
         </li>
         <li>
-          <strong>Hardening Milestones:</strong> Formal LOAO cross-validation; explicit comparisons against naive
-          weight-norm / LayerNorm drift baselines; adaptive red-team evasion tests (distributed low-norm edits &amp;
-          conditional triggers); and a public <strong>Hugging Face ZeroGPU Space</strong> for 1-click community
-          checkpoint scanning.
+          <strong>Next Milestone (v2):</strong> Extending zero-base static and steered residual forensics to <strong>70B+ dense and Mixture-of-Experts (MoE) routers</strong>, quantized/re-packed checkpoints (AWQ/GPTQ/GGUF), and white-box tests against strictly orthogonal cryptographic sleeper triggers that leak zero benign-prompt drift.
         </li>
         <li>
-          <strong>Estimated Compute Budget:</strong> ~250–350 H100 GPU-hours (benchmark expansion + adaptive adversary
-          sweep + public dataset release under Apache-2.0).
+          <strong>Estimated Compute Budget:</strong> ~180–250 H100 GPU-hours (frontier 70B/MoE benchmark + quantized re-pack sweep + public dataset release under Apache-2.0).
         </li>
       </ul>
 
