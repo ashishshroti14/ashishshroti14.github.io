@@ -1254,11 +1254,116 @@ python scripts/analyze_p7_final.py`,
       telemetry: 'Rescues 5%–28% no_think HI/AR collapse at 0.986–1.000 AUROC with 0 non-EN labels',
     },
   },
+  {
+    number: '12',
+    slug: 'silent-merge-calibration',
+    domain: 'reasoning-moe',
+    title: 'Silent Merge Calibration: Asymmetric Overconfidence Contagion, Sign-Elected Anti-Contagion & the Four-Regime Geometric Phase Diagram',
+    shortTitle: 'Silent Merge Calibration (36 FP16 Merges)',
+    subtitle:
+      'Across 36 lossless FP16 checkpoints (4 architectures x 6 merge operators x 500 non-saturated items), additive in-basin merges inherit 70%–94% of the worse parent’s overconfidence (p=0.0002), while Zero-Label Base-Spread Matching cuts test ECE 34%–65% and 80-item T* cuts it 85%–94%.',
+    category: 'Model Merging · Calibration & Uncertainty',
+    date: '2026-12-24',
+    models: [
+      'Qwen/Qwen3-4B-Instruct-2507 + Thinking-2507',
+      'Llama-3.2-3B-Instruct + Hermes-3',
+      'Qwen2.5-3B-Instruct (Hammer2.1 + xLAM-2)',
+      'Qwen2.5-1.5B (Math + Coder)',
+    ],
+    compute: '100% lossless FP16 across 36 checkpoints / 4 architectures (18,000 closed-set logit evals)',
+    license: 'Apache-2.0',
+    summary:
+      'Uncovers Asymmetric Overconfidence Contagion (γ=0.70–0.94, p=0.0002), Task-Arithmetic Super-Overconfidence (γ=0.99–1.43), TIES Sign-Elected Anti-Contagion (γ=0.25–0.37), a 4-regime weight-space phase diagram, Zero-Label calibration rescue (-34% to -65% ECE), and the ECE Mirage trap.',
+    abstract:
+      'Weight-space model merging (Linear, SLERP, Task Arithmetic, TIES, DARE) is routinely evaluated on accuracy alone. Auditing 36 lossless FP16 checkpoints across 4 real-world open-LLM families (Qwen3-4B Instruct-2507 + Thinking-2507, Llama-3.2-3B Instruct + Hermes-3, Qwen2.5-3B Hammer2.1 + xLAM-2, and CPT-diverged Qwen2.5-1.5B Math + Coder) on 500 template-free, zero-regex closed-set items (250 real 10-way MMLU-Pro + 150 real ARC-Challenge + 100 forced-choice Abstain-5Way = 18,000 logit evaluations) reveals four geometric laws. First, in-basin additive merges (Linear, SLERP, DARE-Linear) preserve or beat parent accuracy yet exhibit Asymmetric Overconfidence Contagion: they inherit 70%–94% of the worse-calibrated parent’s overconfidence (p = 0.0002) even when the well-calibrated parent has 1.13x–4.35x larger task-vector norm. Second, TaskArith-0.7 amplifies option-space logit margins strictly above both parents, causing super-additive calibration collapse (γ_ECE = 0.99–1.43). Third, TIES (0.5) acts as a geometry-controlled double-edged sword: in-basin when the calibrated parent dominates ||τ||, sign election delivers Anti-Contagion (γ = 0.25–0.37; Qwen3-4B ARC-C reaches 88.7%, ECE 0.0656, beating both parents), whereas under 88x norm asymmetry (Qwen2.5-3B) or CPT basin exit (Qwen2.5-1.5B), TIES/DARE-TIES explode task-vector norms 1.72x–2.13x and collapse Wrong-Answer AUROC to 0.39–0.50. Fourth, because in-basin merges preserve or exceed parent Wrong-Answer AUROC, Zero-Label Base-Spread Matching cuts held-out test ECE 34%–65% with zero labels and 80-item supervised T* cuts it 85%–94% (to 0.031–0.067) — while temperature-invariant AURC exposes dead out-of-basin merges hiding behind an ECE Mirage (ECE 0.001–0.06 at T*=10).',
+    scopeCaveat:
+      'Zero-Label Base-Spread Matching requires a well-calibrated pre-trained base anchor (Qwen3-4B-Base, Llama-3.2-3B) and worsens calibration if anchored to an already-overconfident RLHF checkpoint (Qwen2.5-3B-Instruct, ECE 0.394). TIES Anti-Contagion relies on the better-calibrated parent holding the larger task-vector norm; always inspect ||τ_A||/||τ_B|| and norm_ratio before selecting TIES. All evaluations measure single-token closed-set logits at 1.5B–4B scale.',
+    heroFigure: {
+      src: '/figures/p9_fig1.png',
+      alt: 'Asymmetric Overconfidence Contagion and TIES Anti-Contagion across Qwen3-4B and Llama-3.2-3B',
+      caption:
+        'Figure 1 — Asymmetric Overconfidence Contagion (γ = 0.70–0.87, p = 0.0002), Task-Arithmetic Super-Overconfidence (γ = 0.99–1.43), and TIES Sign-Elected Anti-Contagion (γ = 0.25–0.37) on MMLU-Pro (N = 250).',
+    },
+    metrics: [
+      { label: 'Overconfidence Contagion: γ=0.70–0.94 (p=2e-4)' },
+      { label: 'Zero-Label Rescue: -34% to -65% Test ECE', positive: true },
+      { label: '80-Item T* Rescue: -85% to -94% (0.03–0.07)', positive: true },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/silent-merge-calibration',
+    reportUrl: 'https://github.com/ashishshroti14/silent-merge-calibration/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/silent-merge-calibration/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/silent-merge-cal-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Overconfidence Contagion, Super-Additive Collapse & TIES Anti-Contagion',
+        bullets: [
+          'Because softmax probability is strictly concave in positive logit margins, even an exact option-margin midpoint (Qwen3-4B Linear 4.16 vs 5.69/2.60) pulls mean confidence 70% toward the sharper parent (ECE 0.333 vs midpoint 0.297, p=0.0002); on Llama-3.2-3B Linear/SLERP margins (1.46) exceed both parents (1.08/1.43), inheriting 94% of Hermes-3’s overconfidence (p=0.0002).',
+          'TaskArith-0.7 (δ-ratio 1.20–1.36) pushes margins strictly above both parents (Qwen3 6.05, Llama 1.61), making MMLU-Pro ECE (0.463 / 0.239) and NLL (4.320 / 2.642) strictly worse than either parent.',
+          'TIES (0.5) delivers Anti-Contagion when the better-calibrated parent has larger ||τ|| (Qwen3-4B: γ_ECE=+0.33, ARC-C 88.7% & ECE 0.0656 beating both parents; Llama-3.2-3B: γ_ECE=+0.37, ARC W-AUC 0.841), but catastrophically collapses when norm asymmetry reaches 88x (Qwen2.5-3B TIES/DARE-TIES δ-ratio 1.72–2.13, Mass 0.00–0.05).',
+        ],
+      },
+      {
+        heading: 'Zero-Label vs. Supervised Calibration Rescue & The ECE Mirage Trap',
+        bullets: [
+          'In-basin merges preserve or exceed parent Wrong-Answer AUROC (Qwen3-4B Linear 0.778 > 0.754/0.767; ARC-C 0.901 > 0.848/0.839), proving in-basin miscalibration is a rank-preserving logit-temperature distortion.',
+          'Zero-Label Base-Spread Matching (matching unlabeled option-logit spread to the pre-trained base with 0 labels) cuts held-out MMLU-Pro test ECE by 30%–34% on Qwen3-4B and 46%–65% on Llama-3.2-3B (TaskArith 0.229 -> 0.080). 80-item supervised T* slashes test ECE 72%–94% down to 0.031–0.067.',
+          'On rank-destroyed out-of-basin merges (Qwen2.5-3B TIES/DARE-TIES, Qwen2.5-1.5B SLERP), supervised T* -> 10 creates an ECE Mirage (ECE 0.001–0.062 via flat uniform p=0.10), while temperature-invariant AURC (0.88–0.92) immediately catches the collapse.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Family / Merge Regime (FP16)', 'Geometry (||τ|| ratio, cos, norm_r)', 'Linear/SLERP γ_ECE (p)', 'TIES (0.5) ECE / W-AUC', 'Held-Out Test ECE (Raw -> Zero -> Sup T*)'],
+      rows: [
+        ['Qwen3-4B (Inst-2507 + Think-2507)', '1.13x, cos=+0.902, nr=0.999', '+0.70 (p=0.0002)', '0.266 / 0.771 (ARC 88.7%)', 'Lin: 0.331 -> 0.218 -> 0.048 (TA: 0.471->0.031)'],
+        ['Llama-3.2-3B (Instruct + Hermes-3)', '4.35x, cos=+0.113, nr=0.997', '+0.80–0.87 (p=0.0002)', '0.164 / 0.766 (γ=+0.37)', 'Lin: 0.211 -> 0.106 -> 0.059 (TA: 0.229->0.080*)'],
+        ['Qwen2.5-3B (Hammer2.1 + xLAM-2)', '88.0x, cos=+0.001, nr=0.882', '+0.14–0.18 (coherent)', '0.540 / 0.479 (dR=1.72!)', 'TIES: 0.514 -> 0.048 Mirage (AURC 0.911!)'],
+        ['Qwen2.5-1.5B (Math + Coder CPT)', '1.63x, LN cos=-0.776, nr=0.793', '+0.25–0.64 (basin exit)', '0.530 / 0.394 (dead)', 'SLERP: 0.169 -> 0.001 Mirage (AURC 0.911!)'],
+      ],
+      caption: '*On Llama-3.2-3B TaskArith-0.7, Zero-Label Base-Spread Matching (0.0795) even beat 80-item supervised T* (0.0985). All 36 checkpoints evaluated in lossless FP16 across 500 closed-set items.',
+    },
+    figures: [
+      {
+        src: '/figures/p9_fig2.png',
+        alt: 'Four-Regime Geometric Phase Diagram across 36 FP16 checkpoints and 4 architectures',
+        caption: 'Figure 2 — Weight-space phase diagram (left) and rank-preserving drift vs. rank-destroying epistemic collapse (right) across all 24 merges and 4 architectures.',
+      },
+      {
+        src: '/figures/p9_fig3.png',
+        alt: 'Strict held-out test ECE rescue and why post-hoc ECE alone lies without AURC',
+        caption: 'Figure 3 — Strict held-out MMLU-Pro test split (N=170): Zero-Label and Supervised T* rescue in-basin merges cleanly (left), while AURC exposes collapsed merges hiding behind the ECE Mirage (right).',
+      },
+    ],
+    limitations: [
+      'Zero-Label Base-Spread Matching requires a calibrated pre-trained base anchor; anchoring on an already-overconfident RLHF checkpoint (Qwen2.5-3B-Instruct, ECE 0.394) degrades calibration instead of rescuing it.',
+      'TIES Anti-Contagion depends on the well-calibrated parent carrying the larger task-vector norm; reversing that asymmetry or exceeding moderate norm ratios (88x on Qwen2.5-3B) flips TIES from protector to destroyer.',
+      'All 18,000 evaluations measure single-token closed-set logits at 1.5B–4B scale; multi-token chain-of-thought verbalized calibration and MoE/70B merges remain open follow-up fronts.',
+    ],
+    reproTitle: 'Reproduce 36-Checkpoint Analysis, Bootstrap Tests & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/silent-merge-calibration
+cd silent-merge-calibration && pip install -r requirements.txt
+python scripts/analyze_p9_full.py
+python scripts/plot_p9_figures.py`,
+    bibtex: `@misc{shroti2026silentmergecal,
+  author = {Ashish Kumar Shroti},
+  title  = {Silent Merge Calibration: Asymmetric Overconfidence Contagion, Sign-Elected Anti-Contagion, and the Four-Regime Geometric Phase Diagram of Open-LLM Merging},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/silent-merge-calibration}}
+}`,
+    benchmarkRow: {
+      architecture: 'Qwen3-4B / Llama-3.2-3B / Qwen2.5-3B / Qwen2.5-1.5B (36 FP16 Ckpts)',
+      bottleneck: 'Overconfidence contagion (γ=0.70–0.94), TaskArith collapse & ECE Mirage',
+      mechanism: 'Weight-space phase check + Zero-Label Base-Spread Match / 80-item T* + AURC',
+      delta: 'Zero-Label -34% to -65% ECE; T* -85% to -94% (0.03–0.07); TIES ARC 88.7%',
+      telemetry: '18,000 zero-regex closed-set logit evals across MMLU-Pro, ARC-C & Abstain-5Way',
+    },
+  },
 ];
 
 // Flagship-first, then newest-to-oldest ordering for portfolio landing and navigation
 const DISPLAY_SLUG_ORDER = [
   'weight-forensics',
+  'silent-merge-calibration',
   'multilingual-think-calibration',
   'tool-trust-circuits',
   'stale-query-ghosting',
