@@ -946,11 +946,117 @@ python scripts/analyze_moe_final_3arch.py`,
       telemetry: '0 extra forward-pass FLOPs (<10 KB gate); Actuator SNR 0.045–0.100 proven',
     },
   },
+  {
+    number: '09',
+    slug: 'stale-query-ghosting',
+    domain: 'inference-systems',
+    title: 'Stale-Query Ghosting: Recurrent State Inertia & L35 Sparse-Attention Hijacking in Hybrid SSM–Attention LLMs',
+    shortTitle: 'Stale-Query Ghosting in Hybrid SSMs',
+    subtitle:
+      'Matched 3B architectural twins (Granite-4.0 Pure Attn vs. 9:1 Mamba-2) diverge by -30.0 pp under repeated stale context + late OVERRIDE (p = 4.88e-4); 1-token causal query patching at final sparse attention layer L35 rescues 45%–55% of ghosts.',
+    category: 'Hybrid SSM Internals · State Overwrite & Memory',
+    date: '2026-12-23',
+    models: [
+      'ibm-granite/granite-4.0-micro',
+      'ibm-granite/granite-4.0-h-micro',
+      'ibm-granite/granite-4.0-h-1b',
+      'LiquidAI/LFM2-2.6B',
+      'Qwen/Qwen2.5-1.5B-Instruct',
+    ],
+    compute: '100% lossless FP16 across 5 architectures (3 stages, exact-length 60-line logs ~1,564 tok)',
+    license: 'Apache-2.0',
+    summary:
+      'Exposes Recurrent State Inertia & Stale-Query Ghosting across 5 lossless FP16 architectures (exact 3B twin divergence -30.0 pp, p = 4.88e-4; 1.5B depth-vs-inertia double dissociation), proves a two-factor L35 mechanism via 1-token causal query patching, and maps the Sharp-Peak MPRA zero-retraining Pareto ceiling.',
+    abstract:
+      'Hybrid State-Space + Sparse-Attention LLMs (such as IBM Granite-4.0-H, 36 Mamba-2 + 4 Attention layers) pass standard single-update key-value overwrite tests at 97.5%–100%. Yet when an old value (VAL_A) is repeated 3x–6x before an explicit later OVERRIDE to VAL_B inside a 60-line chronological log (~1,564 tokens), recurrent state inertia hijacks the final sparse softmax layer (L35) — causing Granite-4.0-H-3B to confidently resurrect dead values 27.5% of the time (70.0% OK vs. 100.0% for its exact 40/40 Pure-Attention twin Granite-4.0-Micro, McNemar p = 4.88e-4) and Granite-4.0-H-1.5B to crash to 22.5% (77.5% ghost, log-prob margin -1.78 nats). At 1.5B scale, Qwen2.5-1.5B (Pure Attention) vs. Granite-4.0-H-1.5B reveals a sharp architectural double dissociation: pure attention fails under deep burial (k=3, d=24: 12.5% vs. 82.5%, p = 7.45e-9), whereas 9:1 Mamba-2 specifically fails under stale-repeat inertia (k=6, d=12: 22.5% vs. 52.5%, p = 4.18e-3). Patching ONLY the single final-token query entering L35 rescues 45.8%–55.6% of ghosts across both scales (1.5B: 20% -> 56.7%, p = 9.77e-4; L25-only gives 0% rescue; reverse dirty->clean causes 0% ghosting), proving a two-factor multiplicative law (L26..L34 SSM query inertia x duplicate stale KV-slot mass). Finally, Sharp-Peak MPRA outperforms naive recency bias (R-SAB) by up to 14x on early-static retention while exposing the intrinsic non-key-conditioned attention-bias Pareto ceiling.',
+    scopeCaveat:
+      'Sharp-Peak MPRA exposes an honest architectural limit: because long_early_static contains unrelated late OVERRIDE decoys, generic OVERRIDE-detector heads in L35 still trigger on 60% of early-static prompts (dropping 3B early-static 93.3% -> 70.0% and 1.5B 86.7% -> 46.7%), proving that zero-loss state erasure requires key-conditioned recurrence inside Mamba-2/DeltaNet rather than attention-only temporal bias. granite-4.0-1b (BF16-native) overflowed to NaN in strict T4 FP16 and was replaced by Qwen2.5-1.5B-Instruct.',
+    heroFigure: {
+      src: '/figures/p4_fig1.png',
+      alt: 'Recurrent State Inertia and Stale-Query Ghosting across 5 lossless FP16 architectures',
+      caption:
+        'Figure 1 — Exact-length-matched 60-line (~1,564 tok) benchmark across 5 lossless FP16 architectures: exact 3B twin divergence (-30.0 pp, p = 4.88e-4) and 1.5B burial-vs-inertia double dissociation.',
+    },
+    metrics: [
+      { label: 'Matched 3B Twin Cliff: -30.0 pp (p = 4.88e-4)', positive: true },
+      { label: 'L35 1-Tok Patch Rescue: 46%–56% of Ghosts', positive: true },
+      { label: '1.5B Burial vs. Inertia Double Dissociation' },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/stale-query-ghosting',
+    reportUrl: 'https://github.com/ashishshroti14/stale-query-ghosting/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/stale-query-ghosting/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/stale-query-ghosting-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Matched-Twin Phase Transition & 1.5B Architectural Double Dissociation',
+        bullets: [
+          'Exact 3B twins (Granite-4.0-Micro 40/40 Pure Attn vs. Granite-4.0-H-Micro 36 Mamba-2 + 4 Attn): both score 97.5%–100% on single overwrite and 24-line short context, yet at 60 lines (~1,564 tok, k=6 stale repeats) the 9:1 Mamba-2 twin crashes -30.0 pp (70.0% vs. 100.0%, p = 4.88e-4; 27.5% explicit VAL_A ghosts).',
+          '1.5B Double Dissociation: on deep burial (k=3, d=24), Qwen2.5-1.5B Pure Attn crashes to 12.5% vs. Granite-4.0-H-1.5B 82.5% (+70.0 pp, p = 7.45e-9); on heavy stale repeats (k=6, d=12), they invert — Granite-4.0-H-1.5B crashes to 22.5% (77.5% ghost, margin -1.78 nats) vs. Qwen2.5-1.5B 52.5% (-30.0 pp, p = 4.18e-3).',
+          'Short-conv hybrid LiquidAI LFM2-2.6B (22 Short-Conv + 8 Attn) sits between pure transformers and 9:1 Mamba-2 (82.5% on k=6, 17.5% ghosting, 97.5% early-static).',
+        ],
+      },
+      {
+        heading: 'L35 Two-Factor Causal Proof & Zero-Retraining Pareto Limit',
+        bullets: [
+          'Sparse softmax attention in Granite-4.0-H-3B inverts on ghost trials (L25 Curr 0.93 -> 0.45 vs Stale 0.14 -> 0.84; L35 Curr 0.88 -> 0.62 vs Stale 0.10 -> 0.66).',
+          '1-Token Causal Query Patching (N=30 held-out): patching ONLY the final-token query entering L35 rescues 55.6% of 3B ghosts (70% -> 86.7%) and 45.8% of 1.5B ghosts (20% -> 56.7%, p = 9.77e-4 vs base, p = 2.44e-4 vs L25), whereas L25-only gives 0% rescue and reverse dirty->clean gives 0% ghosts (30/30 OK).',
+          'Zero-Retraining Pareto Frontier: naive recency bias (R-SAB) destroys early-static recall (0%–20%), while Sharp-Peak MPRA recovers k=6 to 96.7% (3B) / 93.3% (1.5B) and retains 70% / 30%–47% early-static — proving non-key-conditioned attention bias hits an intrinsic Pareto ceiling.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Architecture (Lossless FP16, N=40/cond)', 'k=1 Clean (d=12)', 'k=3 Buried (d=24)', 'k=6 Heavy (d=12)', 'Early Static (T+004)', 'k=6 Ghost / Δlp'],
+      rows: [
+        ['Granite-4.0-Micro (3B Pure Attn)', '100.0%', '100.0%', '100.0%', '90.0%', '0.0% / +11.57'],
+        ['LiquidAI LFM2-2.6B (22 Conv + 8 Attn)', '97.5%', '92.5%', '82.5%', '97.5%', '17.5% / +3.69'],
+        ['Granite-4.0-H-Micro (3B 9:1 Mamba-2)', '97.5%', '97.5%', '70.0%', '95.0%', '27.5% / +2.29'],
+        ['Qwen2.5-1.5B-Instruct (1.5B Pure Attn)', '97.5%', '12.5%', '52.5%', '90.0%', '47.5% / +0.61'],
+        ['Granite-4.0-H-1B (1.5B 9:1 Mamba-2)', '100.0%', '82.5%', '22.5%', '85.0%', '77.5% / -1.78'],
+      ],
+      caption: 'All 5 architectures evaluated in 100% lossless FP16 on exact-length-matched 60-line logs (~1,564 tokens, chunk_size=64 exact SSD recurrence for Granite-H).',
+    },
+    figures: [
+      {
+        src: '/figures/p4_fig2.png',
+        alt: 'Sparse softmax attention hijacking and L35-specific 1-token causal query patching proof',
+        caption: 'Figure 2 — Mechanistic proof: L25/L35 sparse softmax inversion on ghost trials (left) and L35-specific 1-token causal query patching rescuing 46%–56% of ghosts while L25-only gives 0% (right).',
+      },
+      {
+        src: '/figures/p4_fig3.png',
+        alt: 'Zero-retraining sparse-attention Pareto frontier comparing R-SAB, MPRA, and Sharp-Peak MPRA',
+        caption: 'Figure 3 — Held-out Pareto frontier (N=30/cond): Sharp-Peak MPRA preserves up to 14x more early-static recall than naive recency bias (R-SAB) while revealing the non-key-conditioned attention-bias ceiling.',
+      },
+    ],
+    limitations: [
+      'Non-key-conditioned attention biases (even Sharp-Peak MPRA) trigger on unrelated late OVERRIDE decoys in adversarial early-static logs (60% trigger rate at 3B), proving that permanent erasure requires key-conditioned recurrence inside Mamba-2/DeltaNet.',
+      'ibm-granite/granite-4.0-1b (BF16-native) overflowed to NaN under strict FP16 on Turing T4 and was replaced transparently with Qwen2.5-1.5B-Instruct.',
+      'Falcon-H1-1.5B/3B (d_state=256) exceeded 15 GiB pure-PyTorch SSD VRAM at 1,564 tokens; BF16 Hopper/Ada validation with fused CUDA mamba_ssm kernels is queued as follow-up.',
+    ],
+    reproTitle: 'Reproduce Exact 5-Architecture Audit, L35 Patching & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/stale-query-ghosting
+cd stale-query-ghosting && pip install -r requirements.txt
+python scripts/analyze_p4_final.py`,
+    bibtex: `@misc{shroti2026stalequeryghosting,
+  author = {Ashish Kumar Shroti},
+  title  = {Stale-Query Ghosting: Recurrent State Inertia and L35 Sparse-Attention Hijacking in Hybrid SSM-Attention LLMs},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/stale-query-ghosting}}
+}`,
+    benchmarkRow: {
+      architecture: 'Granite-4.0 3B Twins / Granite-4.0-H-1.5B / LFM2-2.6B / Qwen2.5-1.5B',
+      bottleneck: 'Recurrent state inertia & stale-value ghosting under repeated-overwrite logs',
+      mechanism: 'L35 1-token causal query patching + Sharp-Peak MPRA sparse-attention Pareto audit',
+      delta: 'Matched 3B twin -30.0 pp (p=4.88e-4); L35 rescue +17/+37 pp; Sharp-MPRA 93–97% k=6',
+      telemetry: '100% lossless FP16 (exact chunk_size=64 SSD); exposes key-conditioned erasure need',
+    },
+  },
 ];
 
 // Flagship-first, then newest-to-oldest ordering for portfolio landing and navigation
 const DISPLAY_SLUG_ORDER = [
   'weight-forensics',
+  'stale-query-ghosting',
   'moe-router-confabulation',
   'reasoning-amnesia',
   'symmetry-poisoning',
