@@ -1,11 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { RESEARCH_NOTES } from '../data/notes';
+import { getOrderedNotes } from '../data/notes';
+import { SYSTEMS_PROJECTS } from '../data/systems';
+
+const orderedNotes = getOrderedNotes();
 ---
 
 <BaseLayout
   title="Benchmarks & Systems Telemetry Matrix — Ashish Kumar Shroti"
-  description="Unified summary of target open-weight architectures, hardware bottlenecks, zero-training mechanisms, empirical deltas, and reproducible telemetry across all eight research notes."
+  description="Unified summary of target open-weight architectures, hardware bottlenecks, zero-training mechanisms, empirical deltas, and reproducible telemetry across all eight research notes and edge systems builds."
   currentPath="/benchmarks/"
 >
   <header class="article-header">
@@ -17,7 +20,13 @@ import { RESEARCH_NOTES } from '../data/notes';
     </p>
   </header>
 
-  <div class="table-wrap">
+  <div class="section-head">
+    <h2>AI Research Studies ({orderedNotes.length})</h2>
+    <span class="section-meta">Flagship &amp; newest first · click any note for full controls &amp; caveats</span>
+  </div>
+
+  <!-- Desktop Table View -->
+  <div class="table-wrap desktop-only">
     <table>
       <thead>
         <tr>
@@ -31,7 +40,7 @@ import { RESEARCH_NOTES } from '../data/notes';
       </thead>
       <tbody>
         {
-          RESEARCH_NOTES.map((n) => (
+          orderedNotes.map((n) => (
             <tr>
               <td class="mono">
                 <a href={`/notes/${n.slug}/`}>
@@ -50,14 +59,128 @@ import { RESEARCH_NOTES } from '../data/notes';
     </table>
   </div>
 
+  <!-- Mobile Stacked Cards View -->
+  <div class="bench-cards mobile-only">
+    {
+      orderedNotes.map((n) => (
+        <article class="bench-card">
+          <div class="note-top-row">
+            <span class="note-num">Note {n.number} · {n.date}</span>
+            <span class="note-tag">{n.category}</span>
+          </div>
+          <h3>
+            <a href={`/notes/${n.slug}/`}>{n.shortTitle}</a>
+          </h3>
+          <dl class="bench-dl">
+            <div>
+              <dt>Architecture</dt>
+              <dd>{n.benchmarkRow.architecture}</dd>
+            </div>
+            <div>
+              <dt>Bottleneck / Risk</dt>
+              <dd>{n.benchmarkRow.bottleneck}</dd>
+            </div>
+            <div>
+              <dt>Mechanism</dt>
+              <dd>{n.benchmarkRow.mechanism}</dd>
+            </div>
+            <div>
+              <dt>Empirical Delta</dt>
+              <dd class="mono">{n.benchmarkRow.delta}</dd>
+            </div>
+            <div>
+              <dt>Telemetry</dt>
+              <dd class="mono">{n.benchmarkRow.telemetry}</dd>
+            </div>
+          </dl>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="section-head" style="margin-top: 2.5rem;">
+    <h2>Bare-Metal Edge Systems Telemetry</h2>
+    <span class="section-meta">On-device ARM64 C++20 inference benchmark</span>
+  </div>
+
+  <div class="table-wrap desktop-only">
+    <table>
+      <thead>
+        <tr>
+          <th>Build</th>
+          <th>Target Hardware &amp; Model</th>
+          <th>Bottleneck</th>
+          <th>Engine Mechanism</th>
+          <th>Measured Delta vs. Baseline</th>
+          <th>On-Device Telemetry</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          SYSTEMS_PROJECTS.map((s) => (
+            <tr>
+              <td class="mono">
+                <a href={s.repoUrl} target="_blank" rel="noopener">{s.shortTitle}</a>
+              </td>
+              <td>{s.benchmarkRow.target}</td>
+              <td>{s.benchmarkRow.bottleneck}</td>
+              <td>{s.benchmarkRow.mechanism}</td>
+              <td class="mono">{s.benchmarkRow.delta}</td>
+              <td class="mono">{s.benchmarkRow.telemetry}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bench-cards mobile-only">
+    {
+      SYSTEMS_PROJECTS.map((s) => (
+        <article class="bench-card">
+          <div class="note-top-row">
+            <span class="note-num">Systems Build · {s.date}</span>
+            <span class="note-tag">{s.category}</span>
+          </div>
+          <h3>
+            <a href={s.repoUrl} target="_blank" rel="noopener">{s.shortTitle}</a>
+          </h3>
+          <dl class="bench-dl">
+            <div>
+              <dt>Hardware &amp; Model</dt>
+              <dd>{s.benchmarkRow.target}</dd>
+            </div>
+            <div>
+              <dt>Bottleneck</dt>
+              <dd>{s.benchmarkRow.bottleneck}</dd>
+            </div>
+            <div>
+              <dt>Mechanism</dt>
+              <dd>{s.benchmarkRow.mechanism}</dd>
+            </div>
+            <div>
+              <dt>Delta vs. Baseline</dt>
+              <dd class="mono">{s.benchmarkRow.delta}</dd>
+            </div>
+            <div>
+              <dt>Telemetry</dt>
+              <dd class="mono">{s.benchmarkRow.telemetry}</dd>
+            </div>
+          </dl>
+        </article>
+      ))
+    }
+  </div>
+
   <div class="callout abstract prose">
     <span class="callout-title">Verification &amp; Reproducibility Standard</span>
     <p>
-      All headline tables link directly to raw JSON evaluation outputs (including per-sample boolean vectors for
-      exact McNemar verification), sham/negative controls, and Modal H100 experiment scripts. Where eager-mode
-      PyTorch overhead or sample-size boundaries limit a claim (e.g., receiver-only latency in Note 05, eager
-      1.061x DiT timing in Note 04, or HumanEval -3.65 pp trade-off in Note 02), those bounds are documented
-      explicitly in each note's <em>Limitations &amp; Threats to Validity</em> block.
+      All headline tables link directly to raw JSON evaluation outputs (including per-sample boolean vectors for exact
+      McNemar/Wilcoxon verification), sham/negative controls, and reproducible experiment scripts. Where eager-mode
+      PyTorch overhead, sample-size bounds, or calibration caveats limit a claim (e.g., receiver-only latency in Note
+      05, eager 1.061× DiT timing in Note 04, HumanEval -3.65 pp trade-off in Note 02, or LOCO threshold recalibration
+      in Note 08), those bounds are documented explicitly in each note's <em>Limitations &amp; Threats to Validity</em>
+      block.
     </p>
   </div>
 </BaseLayout>

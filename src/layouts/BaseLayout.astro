@@ -5,18 +5,57 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
   currentPath?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title,
-  description = 'Independent AI research notes by Ashish Kumar Shroti — mechanistic systems, quantization stability, looped VLMs, multimodal causality, and zero-base weight forensics.',
-  ogImage = '/figures/saccades_fig1.png',
+  description = 'Independent AI research notes and bare-metal systems builds by Ashish Kumar Shroti — mechanistic interpretability, Sparse MoE routing, diffusion LLMs, RLVR multi-turn reasoning, quantization stability, looped VLMs, multimodal causality, and zero-base weight forensics.',
+  ogImage = '/og-default.png',
+  ogType = 'website',
+  publishedTime,
   currentPath = '/',
+  jsonLd,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(ogImage, Astro.site);
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Ashish Kumar Shroti',
+  url: 'https://ashishshroti14.github.io',
+  jobTitle: 'Senior Software Engineer (AI) & Independent AI Researcher',
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Indian Institute of Technology Madras' },
+    { '@type': 'CollegeOrUniversity', name: 'Instituto Superior Técnico' },
+  ],
+  sameAs: [
+    'https://github.com/ashishshroti14',
+    'https://huggingface.co/ashishshroti14',
+    'https://x.com/xshroti',
+    'https://www.linkedin.com/in/ashish-kumar-shroti/',
+    'https://pypi.org/project/weight-forensics/',
+  ],
+  knowsAbout: [
+    'Mechanistic Interpretability',
+    'AI Safety & Model Auditing',
+    'Mixture-of-Experts LLMs',
+    'Masked Diffusion LLMs',
+    'LLM Quantization & Inference Optimization',
+    'Bare-Metal ARM NEON Systems',
+  ],
+};
+
+const schemas = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [personSchema, ...jsonLd]
+    : [personSchema, jsonLd]
+  : [personSchema];
 ---
 
 <!doctype html>
@@ -31,16 +70,25 @@ const ogImageURL = new URL(ogImage, Astro.site);
     <link rel="alternate" type="application/rss+xml" title="Ashish Kumar Shroti — Research Notes" href="/rss.xml" />
 
     <!-- OpenGraph & X Card -->
-    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ashish Kumar Shroti — Research Portfolio" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:alt" content={title} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@xshroti" />
+    <meta name="twitter:creator" content="@xshroti" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+
+    <!-- Structured Data -->
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
 
     <!-- Editorial Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,21 +108,23 @@ const ogImageURL = new URL(ogImage, Astro.site);
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
     <header class="site-header">
       <div class="nav-inner">
         <a class="site-brand" href="/">Ashish Kumar Shroti</a>
         <nav class="nav-links" aria-label="Primary">
-          <a href="/" class={currentPath === '/' ? 'active' : ''}>Research Notes</a>
+          <a href="/" class={currentPath === '/' ? 'active' : ''}>Research</a>
           <a href="/benchmarks/" class={currentPath.startsWith('/benchmarks') ? 'active' : ''}>Benchmarks</a>
           <a href="/agenda/" class={currentPath.startsWith('/agenda') ? 'active' : ''}>2027 Agenda</a>
           <a href="/about/" class={currentPath.startsWith('/about') ? 'active' : ''}>About</a>
           <a href="/rss.xml">RSS</a>
-          <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">Theme</button>
+          <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Theme</button>
         </nav>
       </div>
     </header>
 
-    <main>
+    <main id="main-content">
       <div class="container">
         <slot />
       </div>
@@ -87,20 +137,31 @@ const ogImageURL = new URL(ogImage, Astro.site);
           <div class="card-actions">
             <a href="https://github.com/ashishshroti14" target="_blank" rel="noopener">GitHub</a>
             <a href="https://huggingface.co/ashishshroti14" target="_blank" rel="noopener">Hugging Face</a>
+            <a href="https://pypi.org/project/weight-forensics/" target="_blank" rel="noopener">PyPI</a>
             <a href="https://x.com/xshroti" target="_blank" rel="noopener">X</a>
             <a href="https://www.linkedin.com/in/ashish-kumar-shroti/" target="_blank" rel="noopener">LinkedIn</a>
             <a href="/rss.xml">RSS</a>
           </div>
         </div>
         <p class="ip-notice">
-          All research notes, evaluation scripts, and model checkpoints published on this site represent independent
-          research conducted strictly on personal time and personal compute. Views and artifacts are my own and do not
-          represent any current or former employer. Code is released under Apache-2.0 unless noted otherwise.
+          All research notes, evaluation scripts, systems builds, and model checkpoints published on this site represent
+          independent work conducted strictly on personal time and personal compute. Views and artifacts are my own and
+          do not represent any current or former employer. Code is released under Apache-2.0 unless noted otherwise.
         </p>
       </div>
     </footer>
 
+    <!-- Lightweight Figure Lightbox -->
+    <div id="fig-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure preview" hidden>
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close figure preview">Close (Esc)</button>
+      <figure class="lightbox-inner">
+        <img id="lightbox-img" src="" alt="" />
+        <figcaption id="lightbox-cap" class="lightbox-cap"></figcaption>
+      </figure>
+    </div>
+
     <script is:inline>
+      // Theme switcher
       const btn = document.getElementById('theme-toggle');
       const syncLabel = () => {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -117,6 +178,93 @@ const ogImageURL = new URL(ogImage, Astro.site);
           localStorage.setItem('theme', 'dark');
         }
         syncLabel();
+      });
+
+      // Click-to-zoom lightbox for scientific figures
+      const lb = document.getElementById('fig-lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-cap');
+      const lbClose = document.getElementById('lightbox-close');
+
+      const closeLb = () => {
+        if (!lb) return;
+        lb.hidden = true;
+        document.body.style.overflow = '';
+      };
+
+      document.querySelectorAll('img.zoomable-fig').forEach((img) => {
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('role', 'button');
+        const open = () => {
+          if (!lb || !lbImg || !lbCap) return;
+          lbImg.src = img.getAttribute('data-zoom-src') || img.currentSrc || img.src;
+          lbImg.alt = img.alt || '';
+          const fig = img.closest('figure');
+          const capEl = fig?.querySelector('figcaption');
+          let cap = img.alt || '';
+          if (capEl) {
+            const clone = capEl.cloneNode(true);
+            clone.querySelector?.('.zoom-hint')?.remove();
+            cap = clone.textContent?.trim() || cap;
+          }
+          lbCap.textContent = cap;
+          lb.hidden = false;
+          document.body.style.overflow = 'hidden';
+          lbClose?.focus();
+        };
+        img.addEventListener('click', open);
+        img.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+
+      lbClose?.addEventListener('click', closeLb);
+      lb?.addEventListener('click', (e) => {
+        if (e.target === lb) closeLb();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lb && !lb.hidden) closeLb();
+      });
+
+      // Auto-inject Copy button on standalone code blocks (skipping BibTeX which already has one)
+      document.querySelectorAll('pre').forEach((pre) => {
+        if (pre.closest('.bibtex-wrap') || pre.parentElement?.classList.contains('code-wrap')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrap';
+        pre.parentNode?.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.addEventListener('click', async () => {
+          const text = pre.querySelector('code')?.textContent || pre.textContent || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => (copyBtn.textContent = 'Copy'), 1800);
+          } catch {
+            copyBtn.textContent = 'Select';
+          }
+        });
+        wrap.appendChild(copyBtn);
+      });
+
+      // Click-to-copy for pip install chips
+      document.querySelectorAll('[data-copy-text]').forEach((el) => {
+        el.addEventListener('click', async () => {
+          const text = el.getAttribute('data-copy-text') || '';
+          const orig = el.textContent || text;
+          try {
+            await navigator.clipboard.writeText(text);
+            el.textContent = 'Copied: ' + text;
+            setTimeout(() => (el.textContent = orig), 1800);
+          } catch {}
+        });
       });
     </script>
   </body>

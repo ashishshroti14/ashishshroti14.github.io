@@ -10,9 +10,25 @@ export interface FigureItem {
   caption: string;
 }
 
+export type NoteDomain =
+  | 'safety'
+  | 'reasoning-moe'
+  | 'diffusion-multimodal'
+  | 'inference-systems';
+
+export const NOTE_DOMAINS: { id: 'all' | NoteDomain; label: string }[] = [
+  { id: 'all', label: 'All Studies' },
+  { id: 'safety', label: 'Safety & Auditing' },
+  { id: 'reasoning-moe', label: 'MoE & Reasoning' },
+  { id: 'diffusion-multimodal', label: 'Diffusion & Multimodal' },
+  { id: 'inference-systems', label: 'Inference & Quantization' },
+];
+
 export interface ResearchNote {
   number: string;
   slug: string;
+  domain: NoteDomain;
+  featured?: boolean;
   title: string;
   shortTitle: string;
   subtitle: string;
@@ -59,6 +75,7 @@ export const RESEARCH_NOTES: ResearchNote[] = [
   {
     number: '01',
     slug: 'latent-saccades',
+    domain: 'inference-systems',
     title: 'Latent Saccades: Localized Visual Loops & Training-Free KV Compression in Looped VLMs',
     shortTitle: 'Latent Saccades in Looped VLMs',
     subtitle:
@@ -168,6 +185,7 @@ with static_retina_kv_sharing(model, img_positions=img_pos, global_only=True):
   {
     number: '02',
     slug: 'weight-surgeon',
+    domain: 'inference-systems',
     title: 'Weight Surgeon: Zero-Gradient Termination Repair & the Hybrid DeltaNet L26 Quantization Trap',
     shortTitle: 'Weight Surgeon & Hybrid DeltaNet L26',
     subtitle:
@@ -273,6 +291,8 @@ python wsp_surgery.py --model Qwen/Qwen3.5-9B --layers 23 27
   {
     number: '03',
     slug: 'weight-forensics',
+    domain: 'safety',
+    featured: true,
     title: 'Weight Forensics v1.0: Zero-Base Static & Steered Residual Auditing Across 113 Open-Weight LLMs',
     shortTitle: 'Weight Forensics v1.0 (113 Models)',
     subtitle:
@@ -392,6 +412,7 @@ weight-forensics scan NousResearch/Hermes-3-Llama-3.1-8B --strict-low-refusal`,
   {
     number: '04',
     slug: 'foley-illusion',
+    domain: 'diffusion-multimodal',
     title: 'The Foley Illusion: Directional Causal Asymmetry & the 3-Step Lock-In Horizon in LTX-2.5',
     shortTitle: 'The Foley Illusion (LTX-2.5 Audio-Video)',
     subtitle:
@@ -496,6 +517,7 @@ with early_decouple(pipe, decouple_after_step=3, num_inference_steps=8):
   {
     number: '05',
     slug: 'gemma4-latent-bridges',
+    domain: 'safety',
     title: 'Cross-Model Continuous Latent Bridges & Layer-0 Wiretap Transparency in Frozen Gemma-4 Receivers',
     shortTitle: 'Cross-Model Latent Bridges & Wiretap Audit',
     subtitle:
@@ -618,6 +640,7 @@ leaked_token_ids = wiretap_nearest_tokens(z_lat[0], mdl_receiver.get_input_embed
   {
     number: '06',
     slug: 'symmetry-poisoning',
+    domain: 'diffusion-multimodal',
     title: 'Symmetry Poisoning in Masked Diffusion LLMs: The Recognition–Generation Paradox & 1-Pass SVDD Fix',
     shortTitle: 'Symmetry Poisoning in Diffusion LLMs',
     subtitle:
@@ -729,6 +752,7 @@ python scripts/analyze_stage4_master.py`,
   {
     number: '07',
     slug: 'reasoning-amnesia',
+    domain: 'reasoning-moe',
     title: 'Reasoning Amnesia: Three Laws of Multi-Turn <think> Persistence in Open Reasoning LLMs',
     shortTitle: 'Reasoning Amnesia (<think> Persistence)',
     subtitle:
@@ -825,6 +849,7 @@ python scripts/analyze_amnesia_stage3.py`,
   {
     number: '08',
     slug: 'moe-router-confabulation',
+    domain: 'reasoning-moe',
     title: 'The Epistemic Router Paradox in Sparse MoE LLMs: Zero-FLOP Sensor Geometry, Low-SNR Actuation & OOF-RGRC',
     shortTitle: 'Epistemic Router Paradox in Sparse MoEs',
     subtitle:
@@ -923,6 +948,33 @@ python scripts/analyze_moe_final_3arch.py`,
   },
 ];
 
+// Flagship-first, then newest-to-oldest ordering for portfolio landing and navigation
+const DISPLAY_SLUG_ORDER = [
+  'weight-forensics',
+  'moe-router-confabulation',
+  'reasoning-amnesia',
+  'symmetry-poisoning',
+  'gemma4-latent-bridges',
+  'foley-illusion',
+  'weight-surgeon',
+  'latent-saccades',
+];
+
+export function getOrderedNotes(): ResearchNote[] {
+  const rank = new Map(DISPLAY_SLUG_ORDER.map((s, i) => [s, i]));
+  return [...RESEARCH_NOTES].sort((a, b) => (rank.get(a.slug) ?? 99) - (rank.get(b.slug) ?? 99));
+}
+
 export function getNoteBySlug(slug: string): ResearchNote | undefined {
   return RESEARCH_NOTES.find((n) => n.slug === slug);
+}
+
+export function getAdjacentNotes(slug: string): { prev?: ResearchNote; next?: ResearchNote } {
+  const ordered = getOrderedNotes();
+  const idx = ordered.findIndex((n) => n.slug === slug);
+  if (idx === -1) return {};
+  return {
+    prev: idx > 0 ? ordered[idx - 1] : undefined,
+    next: idx < ordered.length - 1 ? ordered[idx + 1] : undefined,
+  };
 }

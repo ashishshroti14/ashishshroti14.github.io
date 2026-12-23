@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FoleyAudioDemo from '../../components/FoleyAudioDemo.astro';
 import BibtexBox from '../../components/BibtexBox.astro';
-import { RESEARCH_NOTES, type ResearchNote } from '../../data/notes';
+import OptimizedFigure from '../../components/OptimizedFigure.astro';
+import { RESEARCH_NOTES, getAdjacentNotes, type ResearchNote } from '../../data/notes';
 
 export function getStaticPaths() {
   return RESEARCH_NOTES.map((note) => ({
@@ -16,13 +17,52 @@ interface Props {
 }
 
 const { note } = Astro.props;
+const { prev, next } = getAdjacentNotes(note.slug);
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+const tocItems = [
+  { id: 'abstract', label: 'Abstract' },
+  { id: 'results', label: 'Results' },
+  ...note.findings.map((f) => ({ id: slugify(f.heading), label: f.heading.split('—')[0].trim() })),
+  ...(note.figures.length > 0 ? [{ id: 'figures', label: 'Figures' }] : []),
+  { id: 'limitations', label: 'Limitations' },
+  { id: 'reproduce', label: 'Reproduce' },
+  { id: 'citation', label: 'Cite' },
+];
+
+const noteUrl = new URL(`/notes/${note.slug}/`, Astro.site).toString();
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: note.title,
+  description: note.subtitle,
+  datePublished: note.date,
+  author: {
+    '@type': 'Person',
+    name: 'Ashish Kumar Shroti',
+    url: 'https://ashishshroti14.github.io',
+  },
+  url: noteUrl,
+  image: new URL(note.heroFigure.src, Astro.site).toString(),
+  license: 'https://opensource.org/licenses/Apache-2.0',
+  codeRepository: note.repoUrl,
+  keywords: [note.category, ...note.models].join(', '),
+};
 ---
 
 <BaseLayout
   title={`${note.shortTitle} — Ashish Kumar Shroti`}
   description={note.subtitle}
   ogImage={note.heroFigure.src}
+  ogType="article"
+  publishedTime={note.date}
   currentPath={`/notes/${note.slug}/`}
+  jsonLd={articleJsonLd}
 >
   <article class="prose">
     <header class="article-header">
@@ -51,12 +91,28 @@ const { note } = Astro.props;
             Live HF Space
           </a>
         )}
-        {note.pipPackage && <span class="pill-link mono">{note.pipPackage}</span>}
+        {note.pipPackage && (
+          <button
+            type="button"
+            class="pill-link mono copy-chip"
+            data-copy-text={note.pipPackage}
+            title="Click to copy install command"
+          >
+            {note.pipPackage}
+          </button>
+        )}
       </div>
     </header>
 
+    <nav class="toc-bar" aria-label="On this page">
+      <span class="toc-label">Jump to:</span>
+      {tocItems.map((item) => (
+        <a href={`#${item.id}`}>{item.label}</a>
+      ))}
+    </nav>
+
     <div class="article-body">
-      <div class="callout abstract">
+      <div id="abstract" class="callout abstract">
         <span class="callout-title">Abstract &amp; Key Scope Caveat</span>
         <p style="margin-top: 0;">{note.abstract}</p>
         <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 0;">
@@ -74,11 +130,19 @@ const { note } = Astro.props;
       )}
 
       <figure class="figure-block">
-        <img src={note.heroFigure.src} alt={note.heroFigure.alt} />
-        <figcaption class="figure-caption">{note.heroFigure.caption}</figcaption>
+        <OptimizedFigure
+          src={note.heroFigure.src}
+          alt={note.heroFigure.alt}
+          loading="eager"
+          fetchpriority="high"
+          zoomable={true}
+        />
+        <figcaption class="figure-caption">
+          {note.heroFigure.caption} <span class="zoom-hint">(Click figure to zoom)</span>
+        </figcaption>
       </figure>
 
-      <h2>Headline Empirical &amp; Systems Results</h2>
+      <h2 id="results">Headline Empirical &amp; Systems Results</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -105,7 +169,7 @@ const { note } = Astro.props;
 
       {note.findings.map((section) => (
         <>
-          <h2>{section.heading}</h2>
+          <h2 id={slugify(section.heading)}>{section.heading}</h2>
           <ul>
             {section.bullets.map((b) => <li>{b}</li>)}
           </ul>
@@ -114,24 +178,26 @@ const { note } = Astro.props;
 
       {note.figures.length > 0 && (
         <>
-          <h2>Additional Figures &amp; Diagnostics</h2>
+          <h2 id="figures">Additional Figures &amp; Diagnostics</h2>
           {note.figures.map((fig) => (
             <figure class="figure-block">
-              <img src={fig.src} alt={fig.alt} loading="lazy" />
-              <figcaption class="figure-caption">{fig.caption}</figcaption>
+              <OptimizedFigure src={fig.src} alt={fig.alt} loading="lazy" zoomable={true} />
+              <figcaption class="figure-caption">
+                {fig.caption} <span class="zoom-hint">(Click figure to zoom)</span>
+              </figcaption>
             </figure>
           ))}
         </>
       )}
 
-      <div class="callout caveat">
+      <div id="limitations" class="callout caveat">
         <span class="callout-title">Limitations, Negative Results &amp; Threats to Validity</span>
         <ul>
           {note.limitations.map((lim) => <li>{lim}</li>)}
         </ul>
       </div>
 
-      <h2>Reproduce in 60 Seconds — {note.reproTitle}</h2>
+      <h2 id="reproduce">Reproduce in 60 Seconds — {note.reproTitle}</h2>
       <pre><code>{note.reproCode}</code></pre>
       <p style="font-size: 0.9rem; color: var(--ink-secondary);">
         Full experimental harnesses, seeds, and raw JSON outputs are archived in{' '}
@@ -139,10 +205,27 @@ const { note } = Astro.props;
         <a href={note.resultsUrl} target="_blank" rel="noopener">results/</a>.
       </p>
 
-      <h2>Citation</h2>
+      <h2 id="citation">Citation</h2>
       <BibtexBox bibtex={note.bibtex} />
 
-      <div style="margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+      <nav class="note-pager" aria-label="Adjacent research notes">
+        {prev ? (
+          <a class="pager-card" href={`/notes/${prev.slug}/`}>
+            <span class="pager-dir">← Previous Note</span>
+            <span class="pager-title">Note {prev.number} · {prev.shortTitle}</span>
+          </a>
+        ) : (
+          <div />
+        )}
+        {next && (
+          <a class="pager-card next" href={`/notes/${next.slug}/`}>
+            <span class="pager-dir">Next Note →</span>
+            <span class="pager-title">Note {next.number} · {next.shortTitle}</span>
+          </a>
+        )}
+      </nav>
+
+      <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
         <a class="mono" href="/">← Back to all Research Notes</a>
       </div>
     </div>

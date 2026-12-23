@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="About — Ashish Kumar Shroti"
-  description="Background, research focus, open opportunities, and independent research disclosure for Ashish Kumar Shroti."
+  description="Background, research focus, systems engineering work, open collaborations, and independent research disclosure for Ashish Kumar Shroti."
   currentPath="/about/"
 >
   <article class="prose">
@@ -12,7 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <span class="eyebrow">Background &amp; Contact</span>
       <h1>About Ashish Kumar Shroti</h1>
       <p class="article-subtitle">
-        Senior Software Engineer and independent AI researcher working at the intersection of mechanistic
+        Senior Software Engineer (AI) and independent AI researcher working at the intersection of mechanistic
         interpretability, model forensics, and hardware-aware inference systems.
       </p>
     </header>
@@ -21,14 +21,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h2>Research Focus</h2>
       <p>
         My independent research investigates sparse, causally localized mechanisms inside open-weight frontier models
-        — how looped vision-language models route internal gaze across layers, why hybrid linear-attention layers
-        behave differently from full attention under 4-bit quantization, how joint audio-video diffusion transformers
-        bind sight and sound, and how untrusted checkpoints can be audited statically without base weights.
+        — how Sparse MoE routers separate confabulation from truth yet fail as causal actuators, why masked diffusion
+        LLMs exhibit a Recognition–Generation Paradox under multi-step unmasking, how multi-turn
+        <code>&lt;think&gt;</code> persistence trades off compute against sycophancy and delimiter collapse, how
+        looped vision-language models route internal gaze across layers, why hybrid linear-attention layers degrade
+        differently under 4-bit quantization, how joint audio-video diffusion transformers bind sight and sound, and
+        how untrusted checkpoints can be audited statically without base weights.
       </p>
       <p>
         Coming from mechanical systems, cyber-physical control, numerical PDEs (PINNs), and production software
         engineering, I focus on empirical studies that pair strict causal/sham controls with concrete systems or safety
-        artifacts (installable scanners, drop-in KV compressors, and reproducible checkpoints).
+        artifacts — installable forensic scanners (<code>pip install weight-forensics</code>), drop-in KV compressors,
+        zero-FLOP MoE calibration gates, reproducible checkpoints, and bare-metal C++20/ARM NEON inference kernels.
       </p>
 
       <h2>Background</h2>
@@ -54,8 +58,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h2>Open To</h2>
       <ul>
         <li>
-          <strong>Frontier Research Engineering &amp; Mechanistic Interpretability Roles</strong> (AI labs, model
-          biology/safety teams, and inference/hardware-aware ML systems startups).
+          <strong>Frontier Research Engineering, Model Biology &amp; ML Systems Roles</strong> (AI labs, model
+          safety/auditing teams, and hardware-aware inference teams).
         </li>
         <li>
           <strong>Research Fellowships &amp; Open Collaborations</strong> (MATS, SPAR, open-source auditing and
@@ -67,10 +71,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </li>
       </ul>
 
-      <h2>Links</h2>
+      <h2>Links &amp; Profiles</h2>
       <div class="link-row" style="margin-bottom: 1.5rem;">
         <a class="pill-link primary" href="https://github.com/ashishshroti14" target="_blank" rel="noopener">GitHub (@ashishshroti14)</a>
         <a class="pill-link" href="https://huggingface.co/ashishshroti14" target="_blank" rel="noopener">Hugging Face (@ashishshroti14)</a>
+        <a class="pill-link" href="https://pypi.org/project/weight-forensics/" target="_blank" rel="noopener">PyPI (weight-forensics)</a>
         <a class="pill-link" href="https://x.com/xshroti" target="_blank" rel="noopener">X (@xshroti)</a>
         <a class="pill-link" href="https://www.linkedin.com/in/ashish-kumar-shroti/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
@@ -78,8 +83,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="callout caveat">
         <span class="callout-title">Independent Research &amp; IP Boundary</span>
         <p>
-          All research notes, code repositories, benchmark datasets, and model checkpoints linked from this site
-          represent independent research conducted strictly on personal time and personal compute. All views and
+          All research notes, code repositories, systems builds, benchmark datasets, and model checkpoints linked from
+          this site represent independent work conducted strictly on personal time and personal compute. All views and
           open-source artifacts are solely my own and do not represent any current or former employer.
         </p>
       </div>

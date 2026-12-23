@@ -1,51 +1,86 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { RESEARCH_NOTES } from '../data/notes';
+import OptimizedFigure from '../components/OptimizedFigure.astro';
+import { getOrderedNotes, NOTE_DOMAINS } from '../data/notes';
+import { SYSTEMS_PROJECTS } from '../data/systems';
+
+const orderedNotes = getOrderedNotes();
+const domainCounts = Object.fromEntries(
+  NOTE_DOMAINS.map((d) => [
+    d.id,
+    d.id === 'all' ? orderedNotes.length : orderedNotes.filter((n) => n.domain === d.id).length,
+  ])
+);
 ---
 
 <BaseLayout
-  title="Ashish Kumar Shroti — Mechanistic Systems & Model Auditing"
-  description="Independent AI research notes on mechanistic interpretability, quantization stability, looped VLMs, multimodal causality, and zero-base weight forensics."
+  title="Ashish Kumar Shroti — Mechanistic Systems, Model Auditing & Edge Inference"
+  description="Independent AI research notes and bare-metal systems builds by Ashish Kumar Shroti — zero-base weight forensics, Sparse MoE routing, diffusion LLMs, multi-turn RLVR reasoning, quantization stability, looped VLMs, and ARM NEON edge inference."
   currentPath="/"
 >
   <section class="hero">
     <span class="eyebrow">Independent AI Research · Mechanistic Systems &amp; Model Auditing</span>
     <h1>Mechanistic Systems &amp; Model Forensics</h1>
     <p class="hero-lead">
-      I reverse-engineer localized circuits inside frontier open-weight models — looped visual attention,
-      hybrid linear-attention quantization cliffs, joint audio-video diffusion, and static weight spectra —
-      to build zero-training inference optimizations and safety auditing tools.
+      I reverse-engineer localized circuits inside open-weight frontier models — Sparse MoE routers, masked diffusion
+      LLMs, multi-turn RLVR reasoning traces, looped visual attention, hybrid linear-attention quantization cliffs,
+      joint audio-video diffusion, and static weight spectra — to build zero-training inference fixes and safety
+      auditing tools.
     </p>
     <p class="credential-line">
       Senior Software Engineer (AI) · M.Tech Cyber-Physical Systems &amp; B.Tech Mechanical, IIT Madras ·
       ex-ABB Research (PINNs) · IST Lisbon (Data Science &amp; Forensics)
     </p>
     <div class="link-row">
-      <a class="pill-link primary" href="#research-notes">Read Research Notes</a>
+      <a class="pill-link primary" href="#research-notes">Research Notes ({orderedNotes.length})</a>
       <a class="pill-link" href="/benchmarks/">Benchmarks Matrix</a>
-      <a class="pill-link" href="/agenda/">2027 Research Agenda</a>
+      <a class="pill-link" href="#systems-builds">Systems &amp; Edge</a>
+      <a class="pill-link" href="/agenda/">2027 Agenda</a>
       <a class="pill-link" href="https://github.com/ashishshroti14" target="_blank" rel="noopener">GitHub</a>
       <a class="pill-link" href="https://huggingface.co/ashishshroti14" target="_blank" rel="noopener">Hugging Face</a>
-      <a class="pill-link" href="https://x.com/xshroti" target="_blank" rel="noopener">X / Twitter</a>
+      <a class="pill-link" href="https://x.com/xshroti" target="_blank" rel="noopener">X (@xshroti)</a>
     </div>
   </section>
 
   <section id="research-notes">
     <div class="section-head">
       <h2>Research Notes &amp; Technical Reports</h2>
-      <span class="section-meta">8 open-source studies · Apache-2.0 · reproducible logs &amp; controls</span>
+      <span class="section-meta">{orderedNotes.length} open-source studies · Apache-2.0 · reproducible logs &amp; controls</span>
     </div>
 
-    <div class="notes-list">
+    <div class="filter-bar" role="group" aria-label="Filter research notes by topic">
       {
-        RESEARCH_NOTES.map((note) => (
-          <article class="note-card">
-            <a class="note-thumb" href={`/notes/${note.slug}/`}>
-              <img src={note.heroFigure.src} alt={note.heroFigure.alt} loading="lazy" />
+        NOTE_DOMAINS.map((d) => (
+          <button
+            type="button"
+            class={`filter-pill ${d.id === 'all' ? 'active' : ''}`}
+            data-filter={d.id}
+            aria-pressed={d.id === 'all' ? 'true' : 'false'}
+          >
+            {d.label} <span class="filter-count">{domainCounts[d.id]}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="notes-list" id="notes-grid">
+      {
+        orderedNotes.map((note, idx) => (
+          <article class={`note-card ${note.featured ? 'featured-card' : ''}`} data-domain={note.domain}>
+            <a class="note-thumb" href={`/notes/${note.slug}/`} aria-label={`Inspect ${note.shortTitle}`}>
+              <OptimizedFigure
+                src={note.heroFigure.src}
+                alt={note.heroFigure.alt}
+                loading={idx < 2 ? 'eager' : 'lazy'}
+                fetchpriority={idx === 0 ? 'high' : 'auto'}
+              />
             </a>
             <div>
               <div class="note-top-row">
-                <span class="note-num">Note {note.number} · {note.date}</span>
+                <span class="note-num">
+                  {note.featured && <span class="featured-badge">Flagship</span>}
+                  Note {note.number} · {note.date}
+                </span>
                 <span class="note-tag">{note.category}</span>
               </div>
               <h3>
@@ -79,13 +114,50 @@ import { RESEARCH_NOTES } from '../data/notes';
     </div>
   </section>
 
+  <section id="systems-builds" class="systems-section" aria-label="Systems and Edge Inference Builds">
+    <div class="section-head">
+      <h2>Systems &amp; Edge Inference Builds</h2>
+      <span class="section-meta">Zero-framework C++20 &amp; hardware-level engineering · separate from LLM research notes</span>
+    </div>
+
+    <div class="systems-list">
+      {
+        SYSTEMS_PROJECTS.map((proj) => (
+          <article class="system-card">
+            <div class="note-top-row">
+              <span class="note-num">Systems Build · {proj.date} · {proj.license}</span>
+              <span class="note-tag">{proj.category}</span>
+            </div>
+            <h3>
+              <a href={proj.repoUrl} target="_blank" rel="noopener">{proj.title}</a>
+            </h3>
+            <p class="note-summary">{proj.summary}</p>
+            <div class="metric-strip">
+              {proj.metrics.map((m) => (
+                <span class={`metric-chip ${m.positive ? 'positive' : ''}`}>{m.label}</span>
+              ))}
+            </div>
+            <ul class="system-highlights">
+              {proj.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+            <div class="card-actions">
+              <a href={proj.repoUrl} target="_blank" rel="noopener">GitHub Repo →</a>
+              <a href={proj.benchmarksUrl} target="_blank" rel="noopener">35-Clip Hardware Benchmark Report</a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
   <section class="dual-grid" aria-label="Systems and Agenda">
     <div class="panel">
       <span class="eyebrow">For ML Systems &amp; Hardware Teams</span>
       <h3>Unified Benchmarks &amp; Telemetry Matrix</h3>
       <p>
-        Side-by-side summary of target architectures, hardware bottlenecks attacked (HBM KV cache, 4-bit RTN stability,
-        cross-modal sync barriers, wire payloads), empirical deltas, and reproducible scripts across all five studies.
+        Side-by-side summary of target architectures, hardware bottlenecks attacked (zero-FLOP MoE routing, 1-pass
+        diffusion SVDD, multi-turn RLVR persistence, HBM KV cache, 4-bit RTN stability, and bare-metal ARM NEON),
+        empirical deltas, and verified scripts across all studies.
       </p>
       <a class="mono" href="/benchmarks/">Inspect Benchmarks Matrix →</a>
     </div>
@@ -95,10 +167,29 @@ import { RESEARCH_NOTES } from '../data/notes';
       <h3>2027 Research Agenda &amp; Compute Roadmap</h3>
       <p>
         Active follow-up hypotheses, open-source auditing &amp; TPU/H100 scaling milestones, and transparent compute
-        budgets for upcoming open-science work across weight forensics, latent channel oversight, and compiler-native
-        KV compression.
+        budgets for upcoming open-science work across frontier MoE forensics, latent channel oversight, and
+        compiler-native inference kernels.
       </p>
       <a class="mono" href="/agenda/">View 2027 Agenda →</a>
     </div>
   </section>
+
+  <script is:inline>
+    const pills = document.querySelectorAll('[data-filter]');
+    const cards = document.querySelectorAll('#notes-grid [data-domain]');
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const domain = pill.getAttribute('data-filter');
+        pills.forEach((p) => {
+          const active = p.getAttribute('data-filter') === domain;
+          p.classList.toggle('active', active);
+          p.setAttribute('aria-pressed', String(active));
+        });
+        cards.forEach((card) => {
+          const show = domain === 'all' || card.getAttribute('data-domain') === domain;
+          card.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  </script>
 </BaseLayout>

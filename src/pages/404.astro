@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found — Ashish Kumar Shroti"
+  description="The requested research note or page could not be found."
+  currentPath="/404/"
+>
+  <section class="prose" style="padding: 2rem 0 3rem;">
+    <span class="eyebrow">HTTP 404</span>
+    <h1 style="font-size: clamp(1.9rem, 4vw, 2.5rem); margin-bottom: 0.75rem;">Page not found</h1>
+    <p class="hero-lead" style="margin-bottom: 1.5rem;">
+      That URL doesn't match an active research note or page. Jump straight to the portfolio index or unified
+      benchmarks matrix below.
+    </p>
+    <div class="link-row">
+      <a class="pill-link primary" href="/">All Research Notes</a>
+      <a class="pill-link" href="/benchmarks/">Benchmarks Matrix</a>
+      <a class="pill-link" href="/agenda/">2027 Agenda</a>
+      <a class="pill-link" href="/about/">About</a>
+    </div>
+  </section>
+</BaseLayout>

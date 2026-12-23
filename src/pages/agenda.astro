@@ -12,38 +12,40 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <span class="eyebrow">Open Science Roadmap · 2027</span>
       <h1>2027 Research Agenda &amp; Open Experiments</h1>
       <p class="article-subtitle">
-        Completed repositories establish empirical signal; the three active workstreams below define the next
-        reproducible open-source milestones, validation passes, and transparent compute budgets.
+        Eight completed open-source studies establish empirical signal; the three active workstreams below define the
+        next reproducible milestones, scaling passes, and transparent compute budgets.
       </p>
     </header>
 
     <div class="article-body">
-      <h2>Track 1 — Weight Forensics v2: Frontier-Scale MoE &amp; Cryptographic Sleeper Auditing</h2>
+      <h2>Track 1 — Weight Forensics v2 &amp; Frontier-Scale MoE Calibration</h2>
       <ul>
         <li>
-          <strong>Completed in v1.0.0:</strong> Scaled from 27 to <strong>113 public Hugging Face checkpoints across 15 architectures</strong>, achieving <strong>0.952 formal LOAO CV AUROC</strong> (0.955 steerability-consistent), a <strong>9.5x benign FPR reduction</strong> (33.9% -&gt; 3.6%), <strong>3/3 untriggered public sleeper catches</strong>, naive baseline ablations, white-box Householder/distributed red-teaming, and a live <strong>Hugging Face ZeroGPU Space</strong>.
+          <strong>Completed in v1.0.0 &amp; Note 08:</strong> Scaled <code>weight-forensics</code> to <strong>113 public Hugging Face checkpoints across 15 architectures</strong> (<strong>0.952 formal LOAO CV AUROC</strong>, <strong>9.5× benign FPR reduction</strong> from 33.9% → 3.6%, <strong>3/3 untriggered public sleeper catches</strong>, adaptive red-team suite, live Hugging Face ZeroGPU Space) and proved zero-FLOP <strong>OOF-RGRC</strong> across 3 Sparse MoE topologies (0.954–0.985 LOCO AUROC, 89%–100% confabulation flip, 94%–100% TrueFact retention).
         </li>
         <li>
-          <strong>Next Milestone (v2):</strong> Extending zero-base static and steered residual forensics to <strong>70B+ dense and Mixture-of-Experts (MoE) routers</strong>, quantized/re-packed checkpoints (AWQ/GPTQ/GGUF), and white-box tests against strictly orthogonal cryptographic sleeper triggers that leak zero benign-prompt drift.
+          <strong>Next Milestone (v2):</strong> Extending zero-base static/steered forensics and OOF-RGRC to <strong>30B–120B shared-expert MoEs</strong> (Qwen3-30B-A3B, DeepSeek-V3 class) and quantized/re-packed checkpoints (AWQ/GPTQ/GGUF), plus white-box tests against strictly orthogonal cryptographic sleeper triggers that leak zero benign-prompt drift.
         </li>
         <li>
           <strong>Estimated Compute Budget:</strong> ~180–250 H100 GPU-hours (frontier 70B/MoE benchmark + quantized re-pack sweep + public dataset release under Apache-2.0).
         </li>
       </ul>
 
-      <h2>Track 2 — Continuous Latent Channel Oversight &amp; Co-Training Boundary (TPU Scale)</h2>
+      <h2>Track 2 — Continuous Latent Channel Oversight &amp; Multi-Turn RLVR Persistence (TPU / H100 Scale)</h2>
       <ul>
         <li>
-          <strong>Core Hypothesis:</strong> Note 05 shows weight-frozen Gemma-4 receivers enforce a hard Layer-0
+          <strong>Core Hypotheses:</strong> Note 05 proves weight-frozen Gemma-4 receivers enforce a hard Layer-0
           vocabulary wiretap floor (98.3% token auditability; 55.6%–71.1% answer leakage even under adversarial stealth
-          penalties). Where exactly does monitorability collapse when receiver weights are partially unfrozen (LoRA
-          rank <code>r = 1..64</code>) or when scaling cross-family bridges across Gemma-4 and Qwen4?
+          penalties), while Note 07 isolates the three-way multi-turn <code>&lt;think&gt;</code> tension across compute,
+          sycophancy, and 70.8% OOD delimiter collapse. Where exactly does latent monitorability break when receiver
+          weights are partially unfrozen (LoRA rank <code>r = 1..64</code>), and does train-matched multi-turn RLVR
+          preserve KEEP compute savings at 7B–32B without sycophancy backfire?
         </li>
         <li>
           <strong>Hardening Milestones:</strong> Full <code>N=1,319</code> GSM8K evaluation separating end-to-end
-          (donor + bridge + receiver) wall-clock latency &amp; FLOPs against EAGLE-3/speculative decoding; causal
-          controls isolating reasoning-trace transfer vs. donor answer-piping; JAX / PyTorch-XLA (<code>TorchTPU</code>)
-          scaling across Gemma-4 checkpoints.
+          (donor + bridge + receiver) wall-clock latency &amp; FLOPs against EAGLE-3/speculative decoding; 5–10 turn
+          stochastic (<code>T=0.6</code>) reasoning persistence sweeps at 7B–32B; JAX / PyTorch-XLA
+          (<code>TorchTPU</code>) scaling across Gemma-4 checkpoints.
         </li>
         <li>
           <strong>Estimated Compute Budget:</strong> ~1,000 TPU v5e/v6e chip-hours (open research proposal targeted at
@@ -51,15 +53,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </li>
       </ul>
 
-      <h2>Track 3 — Compiler-Native Sparse Visual Loops &amp; Hybrid Linear-Attention Quantization</h2>
+      <h2>Track 3 — Compiler-Native Sparse Inference, Diffusion SVDD &amp; Edge Kernels</h2>
       <ul>
         <li>
           <strong>Core Hypothesis:</strong> Translating mechanistic discoveries from eager PyTorch hooks into
           compiler-native, production inference wins — specifically (a) integrating <code>static_retina</code> visual
           KV sharing into PagedAttention / FlashInfer without Python forward hooks, (b) benchmarking
           <code>weight-surgeon</code> W4A16 stability against AWQ/GPTQ and inference-time logit biasing on stock
-          Marlin/CUTLASS kernels across hybrid Gated-DeltaNet architectures (Qwen3.5 &amp; Qwen4), and (c) profiling
-          post-step-3 async dual-stream audio/video execution in LTX-2.5 under <code>torch.compile</code> + FA-3.
+          Marlin/CUTLASS kernels across hybrid Gated-DeltaNet architectures, (c) fusing 1-pass in-distribution
+          <strong>SVDD</strong> (Note 06) and post-step-3 async dual-stream LTX-2.5 execution (Note 04) under
+          <code>torch.compile</code> + FA-3, and (d) extending bare-metal ARMv8.2-A NEON <code>Q4_0_K4X4</code>
+          micro-kernels (<code>pixel7-voice</code>) to small reasoning/VLM edge models.
         </li>
         <li>
           <strong>Deliverables:</strong> Upstream PRs / technical RFCs targeting <code>vLLM</code>,
@@ -74,7 +78,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           All artifacts from Tracks 1–3 are released open-source (Apache-2.0) with reproducible scripts and raw eval
           logs. If you are a researcher, lab mentor, or compute grant reviewer interested in collaborating on any of
           these tracks, feel free to reach out via{' '}
-          <a href="https://x.com/xshroti" target="_blank" rel="noopener">X</a>,{' '}
+          <a href="https://x.com/xshroti" target="_blank" rel="noopener">X (@xshroti)</a>,{' '}
           <a href="https://www.linkedin.com/in/ashish-kumar-shroti/" target="_blank" rel="noopener">LinkedIn</a>, or{' '}
           <a href="https://github.com/ashishshroti14" target="_blank" rel="noopener">GitHub</a>.
         </p>

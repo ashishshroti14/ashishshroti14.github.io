@@ -1,0 +1,38 @@
+---
+import { getFigureAsset } from '../data/figures';
+
+interface Props {
+  src: string;
+  alt: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  zoomable?: boolean;
+}
+
+const {
+  src,
+  alt,
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  class: className = '',
+  zoomable = false,
+} = Astro.props;
+
+const asset = getFigureAsset(src);
+---
+
+<picture>
+  {asset?.webp && <source srcset={asset.webp} type="image/webp" />}
+  <img
+    src={src}
+    alt={alt}
+    width={asset?.width}
+    height={asset?.height}
+    loading={loading}
+    decoding="async"
+    fetchpriority={fetchpriority}
+    class={`${className} ${zoomable ? 'zoomable-fig' : ''}`.trim()}
+    data-zoom-src={zoomable ? (asset?.webp || src) : undefined}
+  />
+</picture>
