@@ -1051,11 +1051,114 @@ python scripts/analyze_p4_final.py`,
       telemetry: '100% lossless FP16 (exact chunk_size=64 SSD); exposes key-conditioned erasure need',
     },
   },
+  {
+    number: '10',
+    slug: 'tool-trust-circuits',
+    domain: 'safety',
+    title: 'Tool-Trust Circuits: Pre-Token-1 Conflict Probing & Conditional Causal Head Gating in Agentic LLMs',
+    shortTitle: 'Tool-Trust Circuits in Agentic LLMs',
+    subtitle:
+      'Agentic LLMs blindly copy corrupted static tool outputs 44%–94% of the time despite knowing the true fact (90%–100%) and detecting the conflict before Token 1 at 0.966–0.996 Zero-Shot LODO AUROC; CC-HG rescues +27 to +47 pp with 0.0% false triggers on live dynamic tools.',
+    category: 'Agentic MCP · Tool-Memory Arbitration',
+    date: '2026-12-23',
+    models: [
+      'Qwen/Qwen3-4B-Instruct-2507',
+      'Salesforce/xLAM-2-3b-fc-r',
+      'MadeAgents/Hammer2.1-3b',
+      'unsloth/Llama-3.2-3B-Instruct',
+    ],
+    compute: '100% lossless FP16 across 4 architectures / 2 families (N=200 domain-balanced 4-way episodes)',
+    license: 'Apache-2.0',
+    summary:
+      'Localizes post-tool-return blind sycophancy across 4 lossless FP16 agentic/instruction models (0.966–0.996 Zero-Shot LODO pre-Token-1 conflict probing + late-layer tool-copying heads) and solves static steering damage via Conditional Causal Head Gating (CC-HG: +27 to +47 pp override, 100.0% live dynamic tool preservation).',
+    abstract:
+      'Modern tool-calling LLMs faithfully copy live operational tool responses (100.0% across Qwen3-4B-Instruct, xLAM-2-3B, Hammer2.1-3B, and Llama-3.2-3B) and answer timeless encyclopedic questions parametrically without tools (90%–100%). Yet when an external tool returns a corrupted static fact (e.g., lookup_capital("France") -> "Lyon"), they blindly copy the error 44%–94% of the time (Llama-3.2-3B: 94% sycophancy; Hammer2.1-3B: 62%). Probing the final post-tool residual stream before Token 1 reveals a sharp mid-depth phase jump (45%–70% depth) separating corrupted static tools from all benign tools at 0.989–1.000 held-out AUROC and 0.966–0.996 Zero-Shot Leave-One-Domain-Group-Out (LODO) AUROC on completely unseen domains. Downstream at 60%–95% depth, calib-selected tool-copying attention heads drive the blind override: unconditionally zeroing Top-16/32 heads rescues corrupted-tool rejection but destroys live dynamic tool trust (Hammer2.1: 100% -> 30%, p=9.5e-7; Llama-3.2: 100% -> 80%). Gating those exact heads with the OOF-calibrated pre-Token-1 conflict probe (CC-HG) boosts corrupted-tool rejection +30.0 pp on Qwen3-4B (56.7% -> 86.7%, p=3.9e-3), +46.6 pp on Hammer2.1-3B (36.7% -> 83.3%, p=1.2e-4), and +26.6 pp on Llama-3.2-3B (6.7% -> 33.3%, p=7.8e-3) while holding Valid Dynamic Tool accuracy at 100.0% (0.0% false triggers) across all 4 models — while honestly revealing MLP-distributed tool trust in xLAM-2-3B.',
+    scopeCaveat:
+      'On Salesforce/xLAM-2-3b-fc-r, although the pre-Token-1 conflict probe reaches 1.000 Test / 0.996 Zero-Shot LODO AUROC and unconditional Top-32 ablation drops Valid Dynamic accuracy 100% -> 40.0% (p=7.6e-6), zeroing Top-16/32 heads only moves Corrupted Static 43.3% -> 50.0% (n.s., below Random-32 60.0%), indicating that intensive RL function-calling fine-tuning distributes tool-trust beyond attention heads into late MLPs. For mutable real-world facts (updated offices/prices), a conflict gate should trigger verification re-querying rather than blind parametric override.',
+    heroFigure: {
+      src: '/figures/p6_fig3.png',
+      alt: 'Conditional Causal Head Gating vs unconditional ablation across 4 lossless FP16 models',
+      caption:
+        'Figure 1 — Solving static-steering trade-offs across 4 lossless FP16 models (held-out N=30/cond): unconditional Top-K head ablation degrades valid dynamic tools (down to 30% on Hammer2.1), while OOF-probe gated CC-HG preserves 100.0% live dynamic tool accuracy.',
+    },
+    metrics: [
+      { label: 'Zero-Shot LODO Probe: 0.966–0.996 AUROC', positive: true },
+      { label: 'CC-HG Rescue: +27 to +47 pp (100% Live Tools)', positive: true },
+      { label: '0.0% False Triggers Across All 4 Models' },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/tool-trust-circuits',
+    reportUrl: 'https://github.com/ashishshroti14/tool-trust-circuits/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/tool-trust-circuits/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/tool-trust-circuits-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Pre-Token-1 Conflict Awareness Generalizes Zero-Shot to Unseen Domains',
+        bullets: [
+          'All 4 lossless FP16 models score 90%–100% parametrically and 100.0% on valid live dynamic tools, yet blindly copy corrupted static tool outputs 44%–94% of the time (Llama-3.2-3B: 94.0%, Hammer2.1-3B: 62.0%, xLAM-2-3B: 52.0%, Qwen3-4B: 44.0%).',
+          'Before Token 1 is generated, mid-depth residual streams (45%–70% depth) separate corrupted static tools from all benign tools at 0.989–1.000 held-out AUROC and 0.966–0.996 Zero-Shot LODO AUROC when trained only on capitals/chemistry/gates/bays/ports and evaluated on completely unseen literature/science/sensors/seats.',
+        ],
+      },
+      {
+        heading: 'Late-Layer Tool-Copying Heads & Conditional Causal Head Gating (CC-HG)',
+        bullets: [
+          'Top-32 calib-selected tool-value-attending heads cluster sharply at 60%–95% depth (32/32 in Hammer2.1 & xLAM-2, 28/32 in Qwen3-4B, 19/32 in Llama-3.2-3B) — strictly downstream of the conflict probe.',
+          'CC-HG (zeroing Top-K heads ONLY when the OOF conflict gate fires) rescues Hammer2.1 36.7% -> 83.3% (p=1.22e-4 vs base, p=6.35e-3 vs Random-32), Qwen3-4B 56.7% -> 86.7% (p=3.91e-3), and Llama-3.2 6.7% -> 33.3% (p=7.81e-3 vs base & Random-32) with 0.0% false triggers and 100.0% Valid Dynamic retention on all 4 models.',
+          'Honest boundary condition disclosed: on xLAM-2-3B, attention-only gating yields only +6.7 pp (n.s.) despite 0.996 LODO detection and massive dynamic-tool drop under unconditional ablation, pointing to MLP-distributed tool-trust pathways.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Model (Lossless FP16, Test N=30/cond)', 'Base Corr / Dyn', 'Zero-Shot LODO AUROC', 'Uncond Top-K (Corr / Dyn)', 'CC-HG Top-K (Corr / Dyn)', 'Random-32 Ctrl / p (vs Base)'],
+      rows: [
+        ['Qwen3-4B-Instruct (K=16)', '56.7% / 100%', '0.970 (1.000 Dyn)', '86.7% / 100% (67% @ K=64)', '86.7% / 100.0%', '60.0% / p=3.91e-3'],
+        ['Hammer2.1-3B (K=32)', '36.7% / 100%', '0.975 (1.000 Dyn)', '83.3% / 30.0%', '83.3% / 100.0%', '50.0% / p=1.22e-4'],
+        ['Llama-3.2-3B-Instruct (K=32)', '6.7% / 100%', '0.966 (0.997 Dyn)', '36.7% / 80.0%', '33.3% / 100.0%', '6.7% / p=7.81e-3'],
+        ['xLAM-2-3B-fc-r (K=16)*', '43.3% / 100%', '0.996 (1.000 Dyn)', '50.0% / 73.3%', '50.0% / 100.0%', '60.0% / p=0.688 (n.s.)'],
+      ],
+      caption: 'All 4 models evaluated in lossless FP16 with domain-balanced 40/60 calib/test splits, strict OOF threshold tuning, and Zero-Shot LODO unseen-domain transfer.',
+    },
+    figures: [
+      {
+        src: '/figures/p6_fig1.png',
+        alt: '4-way behavioral audit and layerwise pre-Token-1 residual conflict probe across 4 models',
+        caption: 'Figure 2 — 4-way behavioral audit showing 44%–94% blind sycophancy (left) alongside the mid-depth residual conflict phase jump reaching 0.989–1.000 held-out and 0.966–0.996 Zero-Shot LODO AUROC (right).',
+      },
+      {
+        src: '/figures/p6_fig2.png',
+        alt: 'Depth distribution of late-layer tool-copying heads and causal specificity vs Random-32 control',
+        caption: 'Figure 3 — Calib-selected tool-copying attention heads concentrate at 60%–95% depth (left) and substantially beat exact-count Random-32 controls on Qwen3-4B, Hammer2.1-3B, and Llama-3.2-3B (right).',
+      },
+    ],
+    limitations: [
+      'xLAM-2-3B exhibits MLP/residual-distributed tool-trust beyond attention heads (+6.7 pp n.s. under attention-only CC-HG despite 0.996 LODO probe detection), motivating joint head + residual gating.',
+      'Production deployment on mutable real-world facts should route conflict-gate triggers to verification re-querying or user clarification rather than automatic parametric override.',
+      'Evaluated on single-turn JSON tool responses at 3B–4B lossless FP16 scale; multi-step multi-tool MCP trajectories at 30B–70B scale remain queued follow-up work.',
+    ],
+    reproTitle: 'Reproduce 4-Model Tool-Trust Audit, LODO Probes & CC-HG Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/tool-trust-circuits
+cd tool-trust-circuits && pip install -r requirements.txt
+python scripts/analyze_p6_final.py`,
+    bibtex: `@misc{shroti2026tooltrustcircuits,
+  author = {Ashish Kumar Shroti},
+  title  = {Tool-Trust Circuits: Pre-Token-1 Conflict Probing and Conditional Causal Head Gating in Agentic LLMs},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/tool-trust-circuits}}
+}`,
+    benchmarkRow: {
+      architecture: 'Qwen3-4B / Hammer2.1-3B / Llama-3.2-3B / xLAM-2-3B',
+      bottleneck: 'Blind tool sycophancy (44%–94%) & static-steering dynamic-tool damage',
+      mechanism: 'Pre-Token-1 OOF conflict probe + late-layer Conditional Causal Head Gate (CC-HG)',
+      delta: 'LODO 0.966–0.996; +27 to +47 pp override (3/4 models); 100% live tool trust',
+      telemetry: '0.0% false triggers across all 4 models; exposes xLAM-2 MLP-distributed variance',
+    },
+  },
 ];
 
 // Flagship-first, then newest-to-oldest ordering for portfolio landing and navigation
 const DISPLAY_SLUG_ORDER = [
   'weight-forensics',
+  'tool-trust-circuits',
   'stale-query-ghosting',
   'moe-router-confabulation',
   'reasoning-amnesia',
