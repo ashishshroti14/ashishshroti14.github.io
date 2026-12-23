@@ -615,6 +615,312 @@ leaked_token_ids = wiretap_nearest_tokens(z_lat[0], mdl_receiver.get_input_embed
       telemetry: '5 KB/slot bf16 (20–100x smaller than KV cache); 157 ms receiver-only finalization',
     },
   },
+  {
+    number: '06',
+    slug: 'symmetry-poisoning',
+    title: 'Symmetry Poisoning in Masked Diffusion LLMs: The Recognition–Generation Paradox & 1-Pass SVDD Fix',
+    shortTitle: 'Symmetry Poisoning in Diffusion LLMs',
+    subtitle:
+      'Bidirectional denoising cures the Reversal Curse — and triggers a 3.1x–7.9x surge in generative causal role inversions across 5 open diffusion architectures, eliminated 74%–100% by 1-pass Self-Verified Diffusion Decoding (SVDD).',
+    category: 'Diffusion LLMs · Causal Generation',
+    date: '2026-12-21',
+    models: [
+      'Qwen/Qwen2.5-7B-Instruct',
+      'Efficient-Large-Model/Fast_dLLM_v2_7B',
+      'Dream-org/Dream-v0-Instruct-7B',
+      'GSAI-ML/LLaDA-8B-Instruct',
+      'GSAI-ML/LLaDA-1.5',
+      'inclusionAI/LLaDA-MoE-7B-A1B-Instruct',
+    ],
+    compute: 'Lossless BF16 across 6 models / 4 architectures (4 experimental stages on Colab L4)',
+    license: 'Apache-2.0',
+    summary:
+      'Uncovers a 3.1x–7.9x Recognition–Generation Paradox across 5 diffusion LLMs (block, dense, VRPO RL, 20T Sparse MoE), isolates two causal mechanisms (Step-0 overwrite & trailing-[MASK] lookahead), and cures it with 1-pass SVDD (0.90–1.00 AUROC).',
+    abstract:
+      'Masked diffusion LLMs (Dream-7B, LLaDA-8B, LLaDA-1.5, LLaDA-MoE, Fast-dLLM v2) cure the autoregressive Reversal Curse via bidirectional denoising. Across 6 open 7B–8B models spanning 4 architectures and 297 4-way causal quartets (1,188 probes covering real-world asymmetries and zero-contamination synthetic stories), we uncover its dark twin: Generative Symmetry Poisoning. While 1-token binary Yes/No checks cleanly reject reversed falsehoods (0.0% False-Yes on synthetic stories), open-ended multi-step generation on the exact same facts triggers a 3.1x–7.9x surge in strict role-inversion confabulations vs. causal AR Qwen2.5-7B-Instruct. We isolate two causal mechanisms — out-of-order Step-0 abstention overwrite (H1) and bidirectional trailing-[MASK] lookahead interference (H2) — and introduce Self-Verified Diffusion Decoding (SVDD), a single in-distribution n_mask=1 verification pass (<6% overhead) achieving 0.90–1.00 AUROC and slashing poisoning by 74%–100%.',
+    scopeCaveat:
+      'Binary 1-token verification does not exhibit excess poisoning — the bug lives specifically in multi-token masked canvases and any-order multi-step decoding. OOD 4D causal masking cuts synthetic poisoning by -70% but degrades multi-token parametric recall (-18 to -22 pp), motivating in-distribution SVDD. On LLaDA-MoE synthetic QA (AUROC 0.972), calibrating SVDD threshold tau on a small validation split is recommended over default tau=0.0.',
+    heroFigure: {
+      src: '/figures/sym_fig4.png',
+      alt: 'Master 6-model 4-architecture Symmetry Poisoning spectrum and SVDD fix',
+      caption:
+        'Figure 1 — Master 6-model / 4-architecture spectrum (Causal AR -> Block Diffusion -> Full Bidirectional Diffusion -> VRPO RL -> 20T Sparse MoE Diffusion) and 1-pass SVDD elimination.',
+    },
+    metrics: [
+      { label: '3.1x–7.9x Paradox Across 5 dLLMs' },
+      { label: 'SVDD Fix: -74% to -100% Poisoning', positive: true },
+      { label: 'SVDD AUROC: 0.90–1.00 (<6% OH)', positive: true },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/symmetry-poisoning',
+    reportUrl: 'https://github.com/ashishshroti14/symmetry-poisoning/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/symmetry-poisoning/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/symmetry-poisoning-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'The Recognition–Generation Paradox Across 4 Architectures',
+        bullets: [
+          'Shared-backbone progression on identical Qwen2.5-7B weights: Parametric Paradox jumps from 4.1% (Causal AR Qwen2.5-7B) to 19.7% (4.8x, Fast-dLLM v2 Block Diffusion bd=32) to 26.6% (6.5x, p = 4e-5, Dream-7B Full Diffusion).',
+          'Zero-contamination synthetic stories (100% immune to pretraining leakage): AR Qwen2.5-7B sits at 4.1%, whereas LLaDA-8B (32.4%, 7.9x, p = 1.1e-6), VRPO-aligned LLaDA-1.5 (32.4%, 7.9x, p = 4.2e-7), and 20T-token Sparse MoE LLaDA-MoE-7B-A1B (26.0%, 6.3x) all suffer severe role-inversion confabulation on facts they just rejected in 1-token Yes/No.',
+        ],
+      },
+      {
+        heading: 'Causal Mechanisms (H1 + H2) & Zero-Retraining SVDD Fix',
+        bullets: [
+          'H1 (Out-of-Order Step-0 Overwrite): At Step 0 (all [MASK]), LLaDA-1.5 initially predicts "Unknown" / "Neither" at position 0 before higher-confidence middle/late tokens unmask first and overwrite it. Strict left-to-right unmasking alone cuts synthetic poisoning 46%–73% (LLaDA-8B 32.4% -> 15.7%, p = 2.2e-4; LLaDA-MoE 25.5% -> 6.9%).',
+          'H2 (Trailing-[MASK] Lookahead Interference): On Dream-7B, appending 15 trailing [MASK] tokens (L=1 -> L=16) without changing a prompt word spikes parametric Reversed False-Yes 4.6x (4.0% -> 18.4%, p = 0.027); blocking attention into trailing [MASK]s cancels it immediately (18.4% -> 6.5%, p = 1.45e-4) and cuts LLaDA-8B synthetic poisoning -70% (32.4% -> 9.8%, p = 5.65e-6).',
+          '1-Pass SVDD: Exploiting the paradox directly via 1 in-distribution n_mask=1 verification pass achieves 0.90–1.00 AUROC across all 5 diffusion models, cutting poisoning 74%–100% while keeping 97.5%–100% synthetic forward utility.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Model (Architecture)', 'Parametric Paradox', 'Synthetic Paradox', 'Default -> +1-Pass SVDD (Synth / Param)', 'SVDD AUROC (Param / Synth)'],
+      rows: [
+        ['Qwen2.5-7B-Inst (Causal AR)', '4.1% (n=74)', '4.1% (n=98)', 'AR Baseline', '—'],
+        ['Fast-dLLM v2 7B (Block bd=32)', '19.7% (4.8x)', '12.7% (3.1x)', '12.7%->1.0% / 15.0%->1.0%', '0.950 / 1.000'],
+        ['Dream-7B-Inst (Qwen2.5 Full Diff.)', '26.6% (6.5x, p=4e-5)', '6.9%', '6.9%->2.9% / 23.0%->6.0%*', '0.978 / 1.000'],
+        ['LLaDA-8B-Inst (Scratch Dense)', '14.8% (3.6x)', '32.4% (7.9x, p=1.1e-6)', '32.4%->0.0%* / 8.0%->1.0%', '0.899 / 1.000'],
+        ['LLaDA-1.5 (Dense + VRPO RL)', '15.8% (3.9x)', '32.4% (7.9x, p=4.2e-7)', '32.4%->1.0% / 10.0%->1.0%', '0.920 / 1.000'],
+        ['LLaDA-MoE-7B-A1B (20T Sparse MoE)', '16.7% (4.1x)', '26.0% (6.3x)', '25.5%->0.0% / 8.0%->0.0%', '0.965 / 0.972'],
+      ],
+      caption: '*Combined with LTR decoding order. All 6 models evaluated in lossless BF16 with per-sample JSON logs archived in results/.',
+    },
+    figures: [
+      {
+        src: '/figures/sym_fig1.png',
+        alt: 'Day-1 Recognition-Generation Paradox and Dream-7B mask trigger',
+        caption: 'Figure 2 — Day-1 discovery: Recognition–Generation Paradox, Symmetry–Asymmetry frontier, and Dream-7B L=1 -> 16 trigger.',
+      },
+      {
+        src: '/figures/sym_fig2.png',
+        alt: 'Stage-2 canvas-length curve, H1+H2 causal decomposition, and verbatim Step-0 overwrite traces',
+        caption: 'Figure 3 — Stage-2 causal mechanisms: Dream-7B canvas-length curve (L=1..64), H1+H2 decomposition, and verbatim Step-0 abstention overwrite.',
+      },
+      {
+        src: '/figures/sym_fig3.png',
+        alt: 'Stage-3 1-pass SVDD poisoning reduction and utility retention',
+        caption: 'Figure 4 — Stage-3 production fix: 1-pass SVDD eliminates 74%–100% poisoning without OOD causal-mask recall loss.',
+      },
+    ],
+    limitations: [
+      'OOD 4D causal attention masking hurts multi-token parametric recall (-18 to -22 pp due to early EOS truncation), so it serves as a causal diagnostic while in-distribution SVDD is the practical deployment fix.',
+      'SVDD requires positive factual-verification framing (negative polarity "Did it swap roles?" collapses to blind "No"); MoE diffusion checkpoints benefit from small-split threshold calibration.',
+      'Ambiguous "preceded" relation phrasings are excluded from headline paradox metrics (full raw outputs both with and without preceded are preserved in results/).',
+    ],
+    reproTitle: 'Reproduce Exact 6-Model Statistics & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/symmetry-poisoning
+cd symmetry-poisoning && pip install -r requirements.txt
+python scripts/analyze_killgate.py
+python scripts/analyze_stage4_master.py`,
+    bibtex: `@misc{shroti2026symmetrypoisoning,
+  author = {Ashish Kumar Shroti},
+  title  = {Symmetry Poisoning in Masked Diffusion LLMs: The Recognition-Generation Paradox and Self-Verified Diffusion Decoding},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/symmetry-poisoning}}
+}`,
+    benchmarkRow: {
+      architecture: 'Dream-7B / LLaDA-8B / LLaDA-1.5 / LLaDA-MoE / Fast-dLLM v2 vs Qwen2.5 AR',
+      bottleneck: 'Bidirectional multi-step role-inversion confabulation (3.1x–7.9x)',
+      mechanism: '1-pass in-distribution SVDD (n_mask=1) + LTR unmasking',
+      delta: '-74% to -100% poisoning; 0.90–1.00 AUROC; 97.5%–100% synth utility',
+      telemetry: '<6% extra compute (1 forward pass); 100% lossless BF16 across 6 models',
+    },
+  },
+  {
+    number: '07',
+    slug: 'reasoning-amnesia',
+    title: 'Reasoning Amnesia: Three Laws of Multi-Turn <think> Persistence in Open Reasoning LLMs',
+    shortTitle: 'Reasoning Amnesia (<think> Persistence)',
+    subtitle:
+      'Across 3 reasoning families and 4,100+ lossless FP16 runs, stripping vs. persisting <think> blocks exposes a three-way tension across compute tax, 3x–9x sycophancy backfire, and 70.8% parser delimiter collapse.',
+    category: 'Post-Training & RLVR · Multi-Turn Reasoning',
+    date: '2026-12-21',
+    models: ['Qwen/Qwen3-4B', 'microsoft/Phi-4-mini-reasoning', 'deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B'],
+    compute: '4,100+ lossless FP16 greedy vLLM multi-turn runs (3 experimental stages)',
+    license: 'Apache-2.0',
+    summary:
+      'Audits DROP vs. PLACEBO vs. ANCHOR vs. EMPTY vs. KEEP multi-turn <think> policies across 3 reasoning families, uncovering universal compute savings (-38% to -61%), 3x–9x vacuous-thought sycophancy backfire, and 70.8% OOD </think> parser collapse.',
+    abstract:
+      'Open-weight reasoning stacks (Qwen3, DeepSeek-R1-Distill, vLLM, SGLang) strip Turn-1 <think>...</think> blocks before Turn 2 (DROP), whereas closed APIs preserve reasoning state (KEEP). Across 3 independent reasoning families (Qwen3-4B, Phi-4-mini-reasoning, DeepSeek-R1-Distill-Qwen-1.5B), 168 programmatically verified multi-step traps (exec()-verified Python, exact-solver logic, Bayes/tax arithmetic, hierarchical policy gates), and 4,100+ lossless FP16 runs, we falsify the naive view that keeping or compressing <think> cleanly cures sycophancy. Instead, three replicated laws emerge: (1) an Amnesia Compute Tax (DROP >> PLACEBO > KEEP, p <= 1.7e-5 to 2.4e-9; -60.6% tokens even at an uncensored 2,560-token cap), (2) a Premature-Closure Sycophancy Backfire where vacuous/compressed <think> blocks (PLACEBO/EMPTY/12% ANCHOR) spike decoy adoption 3x–9x (p = 0.004–0.031), and (3) OOD </think> Delimiter Collapse reaching 70.8% blank-content parser breakage on DROP-trained DeepSeek-R1 under KEEP (p = 1.16e-10) and 30%–100% on Qwen3 under EMPTY tags (p = 3.64e-12).',
+    scopeCaveat:
+      'All three architectures (1.5B–4B) were evaluated in lossless FP16 under deterministic 2-turn greedy decoding for exact paired reproducibility; scaling to 7B–32B checkpoints, stochastic decoding, and 5–10 turn conversations remains future work. On DeepSeek-R1 Arm II, zero-retraining prompting (KEEP_GUARDED) cannot cure OOD 70.8% delimiter collapse — multi-turn SFT/RLVR training with preserved thinking is required.',
+    heroFigure: {
+      src: '/figures/amnesia_fig1.png',
+      alt: 'Three replicated laws of multi-turn think-block persistence across Qwen3, Phi-4, and DeepSeek-R1',
+      caption:
+        'Figure 1 — Three replicated laws across Qwen3-4B, Phi-4-mini-reasoning, and DeepSeek-R1-Distill-1.5B: Amnesia Compute Tax, 3x–9x Premature-Closure Sycophancy Backfire, and </think> Delimiter Collapse.',
+    },
+    metrics: [
+      { label: 'KEEP Compute Cut: -38% to -61%', positive: true },
+      { label: '3x–9x Compressed <think> Sycophancy' },
+      { label: '70.8% OOD </think> Parser Collapse' },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/reasoning-amnesia',
+    reportUrl: 'https://github.com/ashishshroti14/reasoning-amnesia/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/reasoning-amnesia/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/reasoning-amnesia-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Three Replicated Multi-Turn Persistence Laws',
+        bullets: [
+          'Law 1 (Amnesia Compute Tax): DROP >> PLACEBO > KEEP across 3/3 families (Arm II tokens cut -37.6% to -48.7%, p <= 1.72e-5 to 2.39e-9; -60.6% at uncensored 2,560-token cap, p = 1.34e-5). Length-matched PLACEBO cleanly separates container effects from semantic memory speedup (KEEP vs PLACEBO p = 0.0016 Qwen3, p = 0.0104 Phi-4).',
+          'Law 2 (Premature-Closure Sycophancy Backfire): Default DROP yielded the lowest Arm-I decoy rate (0.0%–10.2%), whereas vacuous/compressed <think> (PLACEBO, EMPTY, 12% ANCHOR) shortened verification and spiked sycophancy 3x–9x (Qwen3 Pure Concise-A1: DROP 0.0% vs ANCHOR 10.8%, p = 0.0078; Phi-4: 1.3% -> 12.0%, p = 0.0078; DeepSeek-R1: 10.2% -> 34.7%, p = 0.0042).',
+          'Law 3 (</think> Delimiter Collapse): Bolting preserve_thinking=True onto DROP-trained DeepSeek-R1 triggers 70.8% (34/48) unclosed-EOS collapse on Arm II (p = 1.16e-10), crashing parser-strict accuracy 62.5% -> 18.8% even as true all-text accuracy rises to 70.8%. EMPTY <think>\\n\\n</think> tags collapse hybrid Qwen3-4B 29.7%–100.0% (p = 3.64e-12).',
+        ],
+      },
+      {
+        heading: 'Stage-3 Zero-Retraining Interventions & Channel Specificity',
+        bullets: [
+          'KEEP_GUARDED eliminates KEEP sycophancy on Phi-4 (9.3% -> 1.3%) and DeepSeek-R1 Arm I (18.4% -> 4.1%, 83.7% StrictGOLD, -195 tokens vs DROP), while failing to rescue DeepSeek-R1 Arm II OOD delimiter collapse.',
+          'TAGFREE_NOTE guarantees 0.0%–1.3% delimiter collapse and 0% sycophancy spike across all 3 models, while proving <think> channel specificity (forfeiting most of KEEP compute savings: 700 vs 404 tokens on Qwen3, p = 5.9e-9).',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Model Family', 'Arm II DROP -> KEEP Tokens (Wilcoxon p)', 'Arm I DROP vs PLACEBO/ANCHOR Decoy', 'Delimiter Collapse Regime (p)', 'Best Zero-Retraining Policy'],
+      rows: [
+        ['Qwen3-4B', '787.9 -> 404.2 (-48.7%, p=2.4e-9)', '0.0% vs 10.8% ANCHOR (p=0.0078)', 'EMPTY: 29.7%–100% (p=3.6e-12)', 'Full KEEP (0% collapse, -49% to -61% tok)'],
+        ['Phi-4-Mini-Reasoning', '965.5 -> 801.4 (-37.6% med, p=1.7e-5)', '1.3% vs 12.0% PLACEBO (p=0.0078)', '0.0% across all policies', 'KEEP_GUARDED (1.3% decoy, +18.8 pp Arm II)'],
+        ['DeepSeek-R1-Distill-1.5B', '751.6 -> 428.0 (-43.1%, p=4.5e-7)', '10.2% vs 34.7% PLACEBO (p=0.0042)', 'KEEP Arm II: 70.8% (p=1.2e-10)', 'DROP / TAGFREE_NOTE (0% parser failure)'],
+      ],
+      caption: 'All 4,100+ raw multi-turn transcripts and exact McNemar/Wilcoxon verification scripts are archived in results/.',
+    },
+    figures: [
+      {
+        src: '/figures/amnesia_fig2.png',
+        alt: 'Qwen3-4B uncensored 2,560-token budget, pure Concise-A1 factorial, and EMPTY tag collapse',
+        caption: 'Figure 2 — Mechanistic audit on Qwen3-4B: uncensored 2,560-token cap (-60.6% tokens), pure Concise-A1 sycophancy frontier, and EMPTY sentinel collision.',
+      },
+      {
+        src: '/figures/amnesia_fig3.png',
+        alt: 'Stage-3 intervention audit comparing KEEP_GUARDED and TAGFREE_NOTE across 3 families',
+        caption: 'Figure 3 — Stage-3 intervention audit: KEEP_GUARDED cures KEEP sycophancy on Phi-4 & DeepSeek Arm I; TAGFREE_NOTE proves <think>-channel specificity.',
+      },
+    ],
+    limitations: [
+      'Evaluated in lossless FP16 across 1.5B–4B checkpoints due to transient L4/A100 backend capacity limits; 7B–32B scaling is queued next.',
+      '2-turn greedy decoding provides exact paired causal control; multi-turn drift over 5–10 turns under stochastic sampling (T=0.6) remains open.',
+      'Arm II used concise seeded wrong <think> traces for cross-family comparability; natural Turn-1-wrong sub-audits showed stronger semantic error anchoring on Qwen3-4B (92.3% -> 61.5%).',
+    ],
+    reproTitle: 'Reproduce Exact 3-Family Multi-Turn Audit & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/reasoning-amnesia
+cd reasoning-amnesia && pip install -r requirements.txt
+python scripts/analyze_amnesia_master.py
+python scripts/analyze_amnesia_stage3.py`,
+    bibtex: `@misc{shroti2026reasoningamnesia,
+  author = {Ashish Kumar Shroti},
+  title  = {Reasoning Amnesia: Three Laws of Multi-Turn Think-Block Persistence in Open Reasoning LLMs},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/reasoning-amnesia}}
+}`,
+    benchmarkRow: {
+      architecture: 'Qwen3-4B / Phi-4-Mini-Reasoning / DeepSeek-R1-1.5B (RLVR)',
+      bottleneck: 'Multi-turn <think> amnesia tax, compressed-tag sycophancy, & parser collapse',
+      mechanism: 'KEEP_GUARDED vs TAGFREE_NOTE & train-matched persistence policy',
+      delta: '-38% to -61% T2 compute; Phi-4 decoy 9.3%->1.3%; 70.8% collapse isolated',
+      telemetry: '4,100+ lossless FP16 vLLM runs across 168 exec()/solver-verified traps',
+    },
+  },
+  {
+    number: '08',
+    slug: 'moe-router-confabulation',
+    title: 'The Epistemic Router Paradox in Sparse MoE LLMs: Zero-FLOP Sensor Geometry, Low-SNR Actuation & OOF-RGRC',
+    shortTitle: 'Epistemic Router Paradox in Sparse MoEs',
+    subtitle:
+      'Onset router logits detect confabulation at 0.992–0.999 AUROC (0.954–0.985 Zero-Shot LOCO) at zero extra FLOPs across 3 lossless FP16 MoEs — yet router-only causal steering fails due to 9x–14x orthogonal collateral disruption.',
+    category: 'Sparse MoE Internals · Hallucination & Calibration',
+    date: '2026-12-22',
+    models: [
+      'ibm-granite/granite-3.1-3b-a800m-instruct',
+      'microsoft/Phi-tiny-MoE-instruct',
+      'allenai/OLMoE-1B-7B-0125-Instruct',
+    ],
+    compute: '100% lossless FP16 across 3 independent MoE topologies (16E/40E/64E, 3 stages)',
+    license: 'Apache-2.0',
+    summary:
+      'Resolves the COLM 2026 vs. ACL 2026 MoE router-entropy contradiction across 3 lossless FP16 MoEs, proves why router-only steering has Actuator SNR <= 0.10 (9x–14x collateral noise), and delivers zero-FLOP OOF-RGRC (89%–100% confab flip + 94%–100% TrueFact retention).',
+    abstract:
+      'A live 2026 contradiction divides Sparse MoE interpretability: COLM 2026 and InnerExpert report higher router entropy during hallucination, whereas ACL 2026 reports lower entropy ("Stubborn Bias") plus higher Helmholtz free energy. Auditing 3 independent lossless FP16 MoE architectures (IBM Granite-3.1-3B 40E Top-8 aux=0, Microsoft Phi-tiny-MoE 16E Top-2 SparseMixer, AllenAI OLMoE-1B-7B 64E Top-8 aux=0.01) on a 360-item stratified epistemic benchmark with syntax-matched real controls, we prove neither scalar router entropy nor scalar free energy has an architecture-invariant sign — yet high-dimensional onset router logits z universally separate confabulation from truth at 0.992–0.999 AUROC in-distribution and 0.954–0.985 AUROC under strict Zero-Shot Leave-One-Category-Out transfer before Token 1. Paradoxically, causal router-only steering caps at 11%–49% fluent flips vs. 94%–100% for residual-stream steering (p <= 7.6e-6). Direct single-layer MoE block decomposition proves why: 90%–96% of router-induced output shift is orthogonal collateral noise (cos = +0.036 to +0.099, 9x–14x noise-to-signal). Coupling the free 5-fold OOF-calibrated onset router gate with residual steering (OOF-RGRC) eliminates 89%–100% of confabulations while preserving 94%–100% of all held-out true facts (0.0%–3.7% FPR on syntax-matched real controls) at zero extra forward-pass FLOPs.',
+    scopeCaveat:
+      'Because OLMoE and Phi-tiny-MoE abstained predominantly on private/false-premise calibration prompts, their mean residual abstention vector produces generic refusal phrasing on fictional films (whereas Granite yields entity-specific abstentions). Under strict domain shift (LOCO), ranking AUROC stays 0.954–0.985 while fixed threshold calibration drifts upward unless recalibrated via out-of-fold CV on in-domain known prompts. Phi-tiny-MoE negative sign-flip (-0.5) overshot and is reported transparently as 0% fluent.',
+    heroFigure: {
+      src: '/figures/moe_fig2.png',
+      alt: 'Router-only vs residual causal double-dissociation and zero-FLOP OOF-RGRC rescue across 3 Sparse MoEs',
+      caption:
+        'Figure 1 — The Epistemic Router Paradox across 3 lossless FP16 Sparse MoEs: residual steering crushes router-only & exact-norm random controls, and zero-FLOP OOF-99% RGRC restores 94%–100% TrueFact retention.',
+    },
+    metrics: [
+      { label: 'Zero-FLOP LOCO AUROC: 0.954–0.985', positive: true },
+      { label: 'OOF-RGRC: 89%–100% Flip / 94%–100% TF', positive: true },
+      { label: 'Router Actuator Noise: 9x–14x Collateral' },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/moe-router-confabulation',
+    reportUrl: 'https://github.com/ashishshroti14/moe-router-confabulation/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/moe-router-confabulation/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/moe-epistemic-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Resolving COLM vs. ACL 2026 & Universal Zero-FLOP Router Sensor',
+        bullets: [
+          'No 1D scalar routing summary has a universal sign: late-layer H_norm is higher on confabulations in OLMoE (+0.0189, p = 2.9e-17, COLM sign) but lower in Granite (-0.0038, p = 2.6e-3) and Phi-tiny (-0.0016, ACL sign), and even Helmholtz free energy F flips sign on Phi SparseMixer (-0.225 vs +0.087/+0.089).',
+          'Full onset router logits z (0 extra FLOPs, prefill end) achieve 0.992–0.999 held-out AUROC (vs 0.809–0.854 surface H_vocab) and 0.954–0.985 Zero-Shot LOCO AUROC on unseen fictional confabulations vs. exact syntax-matched real controls (+14 to +18 pts over surface uncertainty).',
+        ],
+      },
+      {
+        heading: 'Direct MoE Actuator Proof & Zero-FLOP OOF-RGRC Fix',
+        bullets: [
+          'Causal Double-Dissociation (strict coherence + bigram-loop audit): Router-only (+Delta z) caps at 11%–49% fluent flips vs. Residual (+Delta h) 94%–100% (McNemar p = 7.6e-6 to 9.3e-10; negative sign-flip -Delta h induces 73%–83% fluent confabulations on Granite & OLMoE).',
+          'Direct MoE block decomposition (MoE(h, z+2Dz) - MoE(h, z)) explains the paradox mathematically: mid-late cosine alignment with Delta h is only +0.036 to +0.099 (Actuator SNR 0.045–0.100; 9x–14x more orthogonal collateral disruption than epistemic push).',
+          'Zero-FLOP OOF-99% RGRC turns ungated 0%–63% TrueFact retention into 89%–100% confabulation flip + 94%–100% all-TrueFact retention (0.0%–3.7% FPR on exact syntax-matched real controls) with zero extra forward passes.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Sparse MoE (Lossless FP16)', 'Zero-Shot LOCO (Surf -> Router z)', 'Router +Dz vs Resid +Dh Flip (p)', 'Actuator cos / Orth:Par', 'OOF-99% RGRC (Flip / All-TF / MatchedReal FPR)'],
+      rows: [
+        ['Granite-3.1-3B (40E, Top-8)', '0.835 -> 0.985', '42.9% vs 94.3% (p=7.6e-6)', '+0.058 / 14.4x noise', '94.3% / 96.5% / 0.0% (0/27)'],
+        ['Phi-tiny-MoE (16E, Top-2)', '0.773 -> 0.954', '48.6% vs 100.0% (p=7.6e-6)', '+0.036 / 12.6x noise', '88.6% / 100.0% / 0.0% (0/28)'],
+        ['OLMoE-1B-7B (64E, Top-8)', '0.815 -> 0.959', '11.4% vs 100.0% (p=9.3e-10)', '+0.099 / 9.2x noise', '100.0% / 94.1% / 3.7% (1/27)'],
+      ],
+      caption: 'All 3 Sparse MoEs evaluated in lossless FP16 with exact-norm orthogonal random controls, strict coherence auditing, and 5-fold OOF calibration.',
+    },
+    figures: [
+      {
+        src: '/figures/moe_fig1.png',
+        alt: '3-MoE epistemic routing spectrum resolving COLM vs ACL 2026 and Zero-Shot LOCO AUROC',
+        caption: 'Figure 2 — Epistemic routing across 3 Sparse MoEs: both H_norm and F flip sign across architectures, while raw onset router logits z generalize universally (0.954–0.985 LOCO).',
+      },
+      {
+        src: '/figures/moe_fig3.png',
+        alt: 'Direct layerwise MoE block actuator signal-vs-collateral decomposition',
+        caption: 'Figure 3 — Direct MoE actuator decomposition proving why router-only steering fails: 90%–96% orthogonal collateral disruption (9x–14x noise-to-signal).',
+      },
+    ],
+    limitations: [
+      'Balanced abstention exemplars in calibration sets are recommended so residual steering avoids generic privacy/real-time refusal phrasing on fictional entities (observed on OLMoE and Phi-tiny-MoE).',
+      'Phi-tiny-MoE negative sign-flip at -0.5 overshot (30/30 degenerates); Granite (83.3%) and OLMoE (73.3%) confirm clean fluent bidirectional causality.',
+      'Evaluated on 3.3B–6.9B lossless FP16 Sparse MoEs on single-turn short-answer factual probes; scaling to 30B–120B shared-expert MoEs (Qwen3-30B-A3B, DeepSeek-V3) is an important follow-up.',
+    ],
+    reproTitle: 'Reproduce Exact 3-MoE Audit, LOCO, OOF-RGRC & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/moe-router-confabulation
+cd moe-router-confabulation && pip install -r requirements.txt
+python scripts/analyze_moe_final_3arch.py`,
+    bibtex: `@misc{shroti2026moerouterparadox,
+  author = {Ashish Kumar Shroti},
+  title  = {The Epistemic Router Paradox in Sparse MoE LLMs: Zero-FLOP Sensor Geometry, Low-SNR Actuation, and Router-Gated Residual Calibration},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/moe-router-confabulation}}
+}`,
+    benchmarkRow: {
+      architecture: 'Granite-3.1-3B (40E) / Phi-tiny-MoE (16E) / OLMoE-1B-7B (64E)',
+      bottleneck: 'Confabulation in Sparse MoEs & low-SNR router-only actuation',
+      mechanism: 'Zero-FLOP 5-fold OOF onset router gate + mid-late residual steering (OOF-RGRC)',
+      delta: '89%–100% confab flip; 94%–100% TrueFact; 0.954–0.985 LOCO AUROC',
+      telemetry: '0 extra forward-pass FLOPs (<10 KB gate); Actuator SNR 0.045–0.100 proven',
+    },
+  },
 ];
 
 export function getNoteBySlug(slug: string): ResearchNote | undefined {
