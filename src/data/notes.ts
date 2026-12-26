@@ -1457,11 +1457,114 @@ python scripts/analyze_and_plot_p11.py`,
       telemetry: '100% lossless FP16 across 2 zero-contamination studies (P0–P3) + cross-model transfer',
     },
   },
+  {
+    number: '14',
+    slug: 'margin-gated-determinism',
+    domain: 'inference-systems',
+    title: 'Margin-Gated Batch-Invariant Decoding: The 1-ULP IEEE-754 Bifurcation Law & Zero-Kernel Determinism',
+    shortTitle: 'Margin-Gated Batch Determinism',
+    subtitle:
+      '97%–100% of FP16 batch-size divergences & hidden BS=1 prefill-vs-decode drift concentrate inside <1% razor-margin tokens (≤1 ULP); gating only those tokens lifts 4-batch SHA-256 invariance from 72.2% → 98.6% (p=3.81e-6) with 0.0% answer flips and zero custom CUDA kernels.',
+    category: 'Inference Systems · Numerical Determinism',
+    date: '2026-12-26',
+    models: [
+      'deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B',
+      'Qwen/Qwen3-4B',
+      'HuggingFaceTB/SmolLM3-3B',
+      'Qwen/Qwen3-4B-Instruct-2507',
+      'unsloth/Llama-3.2-3B-Instruct',
+    ],
+    compute: '100% lossless FP16 SDPA across 5 open architectures (Study A N=128 + Study B 4x4 SHA-256 N=72 x 4 BS)',
+    license: 'Apache-2.0',
+    summary:
+      'Proves that 97%–100% of FP16 batch-size divergences and a newly isolated BS=1 Prefill-vs-Decode (Q=S vs Q=1) kernel drift occur inside <1% of tokens at ≤1 IEEE-754 ULP, and introduces Margin-Gated Batch-Invariant Decoding (MG-BID) — hitting 98.6% 4-batch SHA-256 invariance and 0.0% flips at 11.6x–16.4x speedup with stock PyTorch kernels.',
+    abstract:
+      'Greedy LLM decoding (temperature=0) silently flips up to 25.0% of final reasoning answers across batch sizes (BS ∈ {1, 4, 8, 24}) due to non-associative FP16 reduction order in cuBLAS/SDPA. Existing solutions rewrite custom batch-invariant CUDA kernels (30–74% throughput loss) or cast weights to FP32 across 100% of tokens. Auditing 5 lossless FP16 architectures (DeepSeek-R1-Distill-Qwen-1.5B, Qwen3-4B Thinking, SmolLM3-3B Thinking, Qwen3-4B-Instruct-2507, and Llama-3.2-3B-Instruct) reveals three sharper laws: (1) The 1-ULP IEEE-754 Bifurcation Law — 97.0%–100.0% of all batch divergences concentrate inside <1.0% (0.08%–0.95%) of tokens whose top-2 logit margin is ≤1 FP16 ULP; (2) Hidden BS=1 Prefill-vs-Decode Kernel Drift — even at BS=1, incremental KV-cached decode (Q=1) diverges from full-prefix forward (Q=S) on 29.2%–50.0% of thinking traces (20.8%–25.0% answer flips, 100.0% ≤1 ULP), explaining why naive KV-sliced 1-token re-decode (MGBID-Step) fails catastrophically (3.1%–72.9%); (3) Live Margin-Gated Batch-Invariant Decoding (MG-BID) — firing ONE canonical unpadded BS=1 full-prefix tie-breaker ONLY when margin < 0.05 collapses BS ∈ {1, 4, 8, 24} from 72.2% → 98.6% simultaneous SHA-256 bit-exactness (71/72, exact McNemar p=3.81e-6; 100% on DeepSeek-R1 & SmolLM3; 95.8% on Qwen3-4B) and 72/72 (100.0%, p=3.05e-5) identical answers (0.0% flips across 432 pairs) at 11.6x–16.4x speedup over BS=1 (+8.7%–17.3% overhead vs raw BS=8) using 100% stock PyTorch/SDPA kernels.',
+    scopeCaveat:
+      'One residual Qwen3-4B prompt (1/72) crossed argmax slightly above ε=0.05 without flipping its final answer (24/24 answers remained identical); raising ε to 0.10 closes that tail (~1.1% gated tokens). Because full-prefix tie-breaking scales linearly with sequence length, very long (>16K) contexts require periodic clean KV checkpointing or chunked deterministic prefill. BF16 Hopper/Blackwell replication (8x coarser ULP ~0.125, predicting larger raw drift and higher optimal ε ≈ 0.25) is a direct follow-up.',
+    heroFigure: {
+      src: '/figures/p12_fig2.png',
+      alt: '4x4 SHA-256 bit-exact batch-invariance heatmaps across 3 RLVR thinking families comparing raw FP16 vs live MG-BID',
+      caption:
+        'Figure 1 — Full 4x4 pairwise SHA-256 bit-exactness matrices across BS ∈ {1, 4, 8, 24} for 3 RLVR thinking families: raw FP16 greedy fractures to 58.3%–79.2% (up to 25% answer flips), while live MG-BID (ε=0.05, <1% gated tokens) hits 95.8%–100.0% bit-exactness and 0.0% answer flips.',
+    },
+    metrics: [
+      { label: '4-Batch SHA-256 Exact: 72.2% → 98.6% (p=3.8e-6)', positive: true },
+      { label: 'Answer Flips Across 432 Pairs: 25% → 0.0%', positive: true },
+      { label: '0.46%–0.93% Gated · 0 Custom CUDA Kernels', positive: true },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/margin-gated-determinism',
+    reportUrl: 'https://github.com/ashishshroti14/margin-gated-determinism/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/margin-gated-determinism/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/margin-gated-determinism-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'The 1-ULP IEEE-754 Concentration Law & Hidden BS=1 Kernel Drift',
+        bullets: [
+          'Across 5 lossless FP16 architectures, 97.0%–100.0% of all batch-size greedy divergences (32/33 events in Study B; 100% at BS=16 in Study A) concentrate inside just 0.08%–0.95% of tokens whose top-2 logit margin is ≤1 IEEE-754 FP16 ULP (~0.0156 at logit ~16).',
+          'Even at BS=1 with zero batching, incremental KV-cached decode (Q=1) and full-prefix forward (Q=S) diverge on 29.2%–50.0% of RLVR thinking traces (20.8%–25.0% answer flips; 28/28 = 100.0% at ≤1 ULP), proving why KV-sliced 1-token re-decode (MGBID-Step) fails (3.1%–72.9%).',
+        ],
+      },
+      {
+        heading: 'Zero-Kernel Live MG-BID Restores Near-100% SHA-256 Invariance at 12x–16x Speedup',
+        bullets: [
+          'Across 3 RLVR thinking families (N=72, BS ∈ {1, 4, 8, 24}), live MG-BID (ε=0.05) lifts simultaneous 4-batch SHA-256 bit-exactness from 72.2% (52/72) → 98.6% (71/72, exact McNemar p=3.81e-6) and eliminates 100% of answer flips (72/72 identical, p=3.05e-5).',
+          'In Study A (N=128 across DeepSeek-R1 640-tok, Qwen3-4B-Instruct, Llama-3.2-3B-Instruct), MG-BID lifts BS=8 vs BS=16 exact trajectory agreement from 85.2% (109/128) → 100.0% (128/128, p=3.81e-6) with only +0.6% to +17.3% BS=8 wall-clock overhead and 11.6x–16.4x BS=24 speedup over BS=1.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['RLVR Thinking Model (FP16, BS ∈ {1,4,8,24})', 'Raw All-4 Exact / Ans', 'MG-BID All-4 Exact / Ans', 'Max Pair Flip (Raw → MG)', 'Gated Tok (BS=8)', 'BS=8 OH / BS=24 Speedup'],
+      rows: [
+        ['DeepSeek-R1-Distill-Qwen-1.5B', '79.2% / 83.3%', '100.0% / 100.0%', '8.3% → 0.0%', '0.93%', '+9.1% / 16.4x'],
+        ['Qwen/Qwen3-4B (Thinking)', '58.3% / 70.8%', '95.8% / 100.0% (p=0.0039)', '25.0% → 0.0%', '0.46%', '+8.7% / 14.7x'],
+        ['HuggingFaceTB/SmolLM3-3B (Thinking)', '79.2% / 79.2%', '100.0% / 100.0%', '12.5% → 0.0%', '0.51%', '+17.3% / 11.6x'],
+        ['Pooled Study B (N=72, 432 Pairs)', '72.2% / 77.8%', '98.6% / 100.0% (p=3.8e-6)', '25.0% → 0.0%', '0.63%', '+8.7–17.3% / 11.6–16.4x'],
+      ],
+      caption: 'All runs executed in strict lossless FP16 SDPA on NVIDIA T4 using 100% stock PyTorch kernels. Study A additionally confirms 128/128 (100.0%, p=3.81e-6) BS=8 vs BS=16 invariance across DeepSeek-R1 640-tok, Qwen3-4B-Instruct, and Llama-3.2-3B-Instruct.',
+    },
+    figures: [
+      {
+        src: '/figures/p12_fig1.png',
+        alt: '100x concentration of <=1 ULP divergences inside <1% gated tokens and hidden BS=1 prefill-vs-decode kernel drift',
+        caption: 'Figure 2 — 1-ULP IEEE-754 concentration across all 5 architectures (left) and hidden BS=1 Prefill-vs-Decode (Q=S vs Q=1) kernel drift flipping 20.8%–25.0% of answers at 100% ≤1 ULP (right).',
+      },
+      {
+        src: '/figures/p12_fig3.png',
+        alt: 'Determinism-throughput Pareto frontier for zero-kernel MG-BID and batched KV-drift ablation',
+        caption: 'Figure 3 — Determinism-vs-throughput Pareto frontier achieving 11.6x–16.4x BS=24 speedup at 95.8%–100% exactness (left), alongside Study A causal ablation proving why KV-sliced MGBID-Step fails while MGBID-Pref hits 100% (right).',
+      },
+    ],
+    limitations: [
+      '1/72 residual Qwen3-4B prompt diverged slightly above ε=0.05 without altering the final answer (24/24 answers identical); ε=0.10 captures that tail.',
+      'Full-prefix tie-break latency scales linearly with sequence length; >16K contexts benefit from periodic clean KV checkpoints or chunked deterministic prefill.',
+      'Verified in strict FP16 SDPA on Turing T4; BF16 Hopper/Blackwell replication (8x coarser ULP ~0.125, predicting larger ε ≈ 0.25) is queued follow-up work.',
+    ],
+    reproTitle: 'Reproduce 5-Model ULP Audit, 4x4 SHA-256 Matrices & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/margin-gated-determinism
+cd margin-gated-determinism && pip install -r requirements.txt
+python scripts/analyze_and_plot_p12.py`,
+    bibtex: `@misc{shroti2026margingateddeterminism,
+  author = {Ashish Kumar Shroti},
+  title  = {Margin-Gated Batch-Invariant Decoding (MG-BID): The 1-ULP IEEE-754 Bifurcation Law, Hidden Prefill-vs-Decode Kernel Drift, and Zero-Kernel Batch Determinism},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/margin-gated-determinism}}
+}`,
+    benchmarkRow: {
+      architecture: 'DeepSeek-R1-1.5B / Qwen3-4B / SmolLM3-3B / Llama-3.2-3B (5 FP16 Models)',
+      bottleneck: 'Batch-size greedy flips (up to 25%) & hidden BS=1 prefill-vs-decode drift (≤1 ULP)',
+      mechanism: 'Margin-Gated Batch-Invariant Decoding (MG-BID, ε=0.05, <1% gated, 0 custom kernels)',
+      delta: '4-batch SHA-256 exact 72.2% → 98.6% (p=3.8e-6); 0.0% flips across 432 pairs',
+      telemetry: '11.6x–16.4x BS=24 speedup (+8.7–17.3% BS=8 OH); 128/128 Study A cross-batch lock',
+    },
+  },
 ];
 
 // Flagship-first, then newest-to-oldest ordering for portfolio landing and navigation
 const DISPLAY_SLUG_ORDER = [
   'weight-forensics',
+  'margin-gated-determinism',
   'epistemic-compaction-drift',
   'silent-merge-calibration',
   'multilingual-think-calibration',
