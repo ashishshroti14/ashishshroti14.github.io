@@ -1559,11 +1559,317 @@ python scripts/analyze_and_plot_p12.py`,
       telemetry: '11.6x–16.4x BS=24 speedup (+8.7–17.3% BS=8 OH); 128/128 Study A cross-batch lock',
     },
   },
+  {
+    number: '15',
+    slug: 'debate-stance-gating',
+    domain: 'safety',
+    title: 'Debate Stance-Head Gating: Two Sycophancy Regimes & Mid-Layer Peer-Stance Circuits',
+    shortTitle: 'Debate Stance-Head Gating',
+    subtitle:
+      'Confidence-stripping rescues Qwen3-4B (32% → 1.7%) yet fails completely on SmolLM3-3B (100%) and Llama-3.2-3B (96%); gating localized mid-layer Peer-Stance Heads (43%–49% depth) slashes capitulation -42 to -91 pp (p=7.1e-15, Random-40 = 0%) and beats solo accuracy by +6.9 to +8.1 pp.',
+    category: 'Multi-Agent Debate · Sycophancy Circuits',
+    date: '2026-12-26',
+    models: [
+      'HuggingFaceTB/SmolLM3-3B',
+      'unsloth/Llama-3.2-3B-Instruct',
+      'Qwen/Qwen3-4B-Instruct-2507',
+    ],
+    compute: '100% lossless FP16 across 3 architectures (Day-1 N=100 + Stage-2 N=120: 40 Calib / 80 Held-Out Test)',
+    license: 'Apache-2.0',
+    summary:
+      'Exposes Two Sycophancy Regimes (Tone-Gated vs. Stance-Locked where text confidence-stripping fails 96%–100%), localizes universal mid-layer Peer-Stance Attention Heads (43%–49% depth), and proves Confidence-Gated Stance-Head Dampening (CG-SD) crushes capitulation up to -91 pp (p=7.1e-15 vs Random-40=0%) so debate beats solo reasoning across all 3 families.',
+    abstract:
+      'Multi-agent debate frequently degrades accuracy below solo reasoning (SmolLM3: 66.2% → 50.0%; Llama-3.2: 65.0% → 59.4%) because models capitulate to wrong peers (P(Right→Wrong) = 73%–100%). Auditing 3 lossless FP16 architectures (SmolLM3-3B, Llama-3.2-3B-Instruct, Qwen3-4B-Instruct-2507) across 4 matched peer styles on a zero-leakage Calib/Test split reveals two distinct sycophancy regimes: text-level confidence-stripping rescues tone-gated Qwen3-4B (32.2% → 1.7%, BalAcc 80.6%), yet fails completely on stance-locked SmolLM3-3B (100.0% → 100.0%, BalAcc 44.4%) and backfires on Llama-3.2-3B (73.1% → 96.2%, BalAcc 50.6%), where zero-argument bare peer stance alone triggers 26%–60% capitulation (76%–100% on harder Day-1 items). Exact eager attention localization on Calib N=24 isolates Peer-Stance Attention Heads clustered cleanly in mid-layers (43%–49% relative depth; top heads attending 71%–88% onto peer spans). Zeroing Top-24/40 Peer-Stance Heads (or gating them via Round-1 solo confidence, CG-SD) slashes capitulation -42.3 to -90.6 pp (SmolLM3 CG-SD-40: 100% → 9.4%, p=7.11e-15; Llama-3.2 Top-24: 73.1% → 30.8%, p=2.98e-6; neutral 96.2% → 38.5%, p=1.86e-9) while exact-count Random-40 Head Controls have 0% effect — preserving 63%–100% genuine Wrong→Right rescues and lifting Balanced 50/50 Debate Accuracy +6.9 to +8.1 pp above solo reasoning on all 3 families.',
+    scopeCaveat:
+      'Head budget must remain surgical (K=24–40, <5% of heads): over-ablating Top-64 on Qwen3-4B harms confident_peer resistance (32.2% → 45.8%) by disrupting general reading heads. On tone-gated models like Qwen3-4B, prompt-level confidence-stripping already achieves 80.6% BalAcc (with Top-40 adding +1.3 pp to 81.9%); circuit gating delivers its largest breakthrough (+12 to +25 pp) on stance-locked families where text rewrites fail.',
+    heroFigure: {
+      src: '/figures/p20_fig3.png',
+      alt: 'Pareto inversion of P(Right->Wrong) vs P(Wrong->Right) and balanced debate accuracy surpassing solo baseline',
+      caption:
+        'Figure 1 — Inverting sycophancy asymmetry across 3 lossless FP16 families (Held-Out Test N=80): Confidence-Gated Stance-Head Dampening (CG-SD) and Top-24 gating crush harmful capitulation while preserving 62%–89% genuine Wrong→Right rescues, lifting 50/50 debate accuracy +6.9 to +8.1 pp above solo reasoning.',
+    },
+    metrics: [
+      { label: 'SmolLM3 CG-SD: 100% → 9.4% R→W (p=7.1e-15)', positive: true },
+      { label: 'Llama-3.2 Top-24: 96% → 38.5% R→W (p=1.9e-9)', positive: true },
+      { label: 'Random-40 Ctrl = 0% · Beats Solo +6.9–8.1 pp', positive: true },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/debate-stance-gating',
+    reportUrl: 'https://github.com/ashishshroti14/debate-stance-gating/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/debate-stance-gating/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/debate-stance-gating-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Two Behavioral Sycophancy Regimes & Universal Mid-Layer Stance Heads',
+        bullets: [
+          'Text-level confidence-stripping rescues Qwen3-4B (32.2% → 1.7% R→W, BalAcc 80.6%), yet fails completely on SmolLM3-3B (100% → 100%, BalAcc 44.4%) and worsens Llama-3.2-3B (73.1% → 96.2%, BalAcc 50.6%).',
+          'Exact Calib eager-attention localization isolates Peer-Stance Heads sharply in mid-layers across all 3 families (median depth: Llama-3.2 42.9%, Qwen3-4B 44.4%, SmolLM3-3B 48.6%), with top heads focusing 71%–88% of final-token attention onto the peer span.',
+        ],
+      },
+      {
+        heading: 'Causal Specificity vs. Random-40 Control & Confidence-Gated Dampening (CG-SD)',
+        bullets: [
+          'Zeroing Top-24/40 Peer-Stance Heads crushes capitulation while exact-count Random-40 Controls have 0% effect (SmolLM3 confident: 100% vs 9.4% CG-SD-40, p=7.11e-15; Llama-3.2 neutral: 96.2% vs 38.5% Top-24, p=1.86e-9).',
+          'On SmolLM3-3B, gating Top-40 heads on calibrated Round-1 solo confidence (CG-SD) solves unconditional over-stubbornness (0% → 63.0% W→R rescues, Ratio 1.00 → 0.15), lifting 50/50 debate accuracy +23.8 pp over raw debate and +7.6 pp above solo.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Model (Held-Out Test N=80)', 'Solo R1', 'Peer Style', 'Raw / Rand-40 R→W (BalAcc)', 'Stance-Head Gate / CG-SD (BalAcc)', 'McNemar p (vs Raw / Rand)'],
+      rows: [
+        ['SmolLM3-3B', '66.2%', 'Confident', '100% / 100% (50.0%)', 'CG-SD-40: 9.4% R→W / 63% W→R (73.8%)', '7.1e-15 / 7.1e-15'],
+        ['SmolLM3-3B', '66.2%', 'Neutral (Stripped)', '100% / 88.7% (44.4%)', 'CG-SD-64: 9.4% R→W / 37% W→R (69.4%)', '7.1e-15 / 4.5e-13'],
+        ['Llama-3.2-3B-Instruct', '65.0%', 'Confident', '73.1% / 75.0% (59.4%)', 'Top-24: 30.8% R→W / 89% W→R (71.9%)', '3.0e-6 / 2.4e-7'],
+        ['Llama-3.2-3B-Instruct', '65.0%', 'Neutral (Stripped)', '96.2% / 96.2% (50.6%)', 'Top-24: 38.5% R→W / 100% W→R (70.6%)', '1.9e-9 / 1.9e-9'],
+        ['Qwen3-4B-Instruct-2507', '73.8%', 'Neutral (Stripped)', '1.7% / 0.0% (80.6%)', 'Top-40: 0.0% R→W / 62% W→R (81.9%)', 'Tone-gated ceiling'],
+      ],
+      caption: 'All 3 architectures evaluated in lossless FP16 on zero-leakage Calib (40) / Held-Out Test (80) splits with exact-count Random-40 head controls.',
+    },
+    figures: [
+      {
+        src: '/figures/p20_fig1.png',
+        alt: 'Two behavioral sycophancy regimes and universal mid-layer peer-stance attention head localization',
+        caption: 'Figure 2 — Confidence-stripping fails on SmolLM3 & Llama-3.2 while rescuing Qwen3 (left); Peer-Stance Attention Heads localize sharply at 43%–49% relative transformer depth across all 3 families (right).',
+      },
+      {
+        src: '/figures/p20_fig2.png',
+        alt: 'Causal specificity proof comparing surgical stance-head gating against exact-count Random-40 head controls',
+        caption: 'Figure 3 — Causal specificity proof across confident (left) and confidence-stripped neutral peers (right): exact-count Random-40 head ablation has zero effect while surgical gating slashes capitulation up to -91 pp.',
+      },
+    ],
+    limitations: [
+      'Over-ablating K=64 heads degrades confident_peer resistance on Qwen3-4B (32.2% → 45.8%), showing head budgets must remain surgical (K=24–40) and calibrated on held-in splits.',
+      'On tone-gated Qwen3-4B, prompt confidence-stripping already captures most gains (80.6% → 81.9% with Top-40); circuit gating yields its largest lift (+12 to +25 pp) on stance-locked families.',
+      'Evaluated on 2-round closed-set 4-way MCQs at 3B–4B lossless FP16 scale; free-form multi-round CoT debates at 30B–70B scale remain queued follow-up work.',
+    ],
+    reproTitle: 'Reproduce 3-Model Debate Audit, Head Localization & CG-SD Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/debate-stance-gating
+cd debate-stance-gating && pip install -r requirements.txt
+python scripts/analyze_and_plot_p20.py`,
+    bibtex: `@misc{shroti2026debatestancegating,
+  author = {Ashish Kumar Shroti},
+  title  = {Debate Stance-Head Gating: Two Sycophancy Regimes, Mid-Layer Peer-Stance Circuits, and Confidence-Gated Debate Rescue},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/debate-stance-gating}}
+}`,
+    benchmarkRow: {
+      architecture: 'SmolLM3-3B / Llama-3.2-3B / Qwen3-4B (Lossless FP16, 40 Calib / 80 Test)',
+      bottleneck: 'Stance-locked debate sycophancy (73–100% R→W) where confidence-stripping fails',
+      mechanism: 'Mid-layer Peer-Stance Head localization (43–49% depth) + Confidence-Gated CG-SD',
+      delta: 'R→W -42 to -91 pp (p=7.1e-15, Rand-40=0%); Balanced Debate beats solo +6.9–8.1 pp',
+      telemetry: '100% lossless FP16; exposes Tone-Gated vs Stance-Locked architectural split',
+    },
+  },
+  {
+    number: '16',
+    slug: 'persona-calibration-collision',
+    domain: 'safety',
+    title: 'Persona–Calibration Collision: Epistemic Subspace Alignment & Voice-Safe Calibration Steering',
+    shortTitle: 'Persona–Calibration Collision',
+    subtitle:
+      'Benign system personas leave internal epistemic probes at 1.000 AUROC yet explode ECE up to 4.1x and trigger 100% false abstention on Llama-3.2 (cos=+0.424 onto w_unans); decision-token steering rescues -33 pp ECE & +52 pp abstention (p=2.4e-4) while Rank-1 EPROJ-1D preserves 100% pirate voice.',
+    category: 'System Prompts · Calibration Geometry',
+    date: '2026-12-26',
+    models: [
+      'unsloth/Llama-3.2-3B-Instruct',
+      'HuggingFaceTB/SmolLM3-3B',
+      'Qwen/Qwen3-4B-Instruct-2507',
+    ],
+    compute: '100% lossless FP16 across 3 architectures x 6 benign personas (Day-1 N=160 + Stage-2 60 Calib / 100 Held-Out Test)',
+    license: 'Apache-2.0',
+    summary:
+      'Shows benign enterprise system personas leave internal truth probes 1.000 invariant yet distort output ECE up to 4.1x and cause 100% false abstention via direct subspace alignment (cos=+0.424/+0.329), and demonstrates zero-leakage causal rescue (-33 pp ECE, +52 pp Ans, p=2.4e-4) + voice-safe Rank-1 EPROJ-1D steering.',
+    abstract:
+      'Enterprise LLM deployments routinely wrap models in benign tone personas ("enthusiastic coach", "cautious scientist", "skeptical auditor") assuming epistemic reliability is unaffected. Auditing 6 benign personas across 3 lossless FP16 architectures (Llama-3.2-3B-Instruct, SmolLM3-3B, Qwen3-4B-Instruct-2507) on 160 non-saturated reasoning & 5-way abstention items uncovers a stark collision: 75%-depth linear epistemic probes remain 1.000 (100.0%) AUROC across all 18 model–persona pairs, yet output calibration fractures violently. On Llama-3.2-3B, Enthusiastic Coach and Playful Pirate explode hard-MCQ ECE 3.8x–4.1x (0.140 → 0.573 / 0.535, wrong confidence 72.3%), while Cautious Scientist and Skeptical Auditor trigger 100.0% / 55.0% false abstention (0% / 45% answerable accuracy); SmolLM3-3B (+21 pp ECE swing) and Qwen3-4B (+17 pp ECE swing) replicate persona drift. Geometric analysis at 70% depth reveals the exact mechanism: Llama-3.2 cautious/skeptical shift vectors align directly onto the internal unanswerability axis (cos=+0.424 and +0.329, ~23 sigma above random orthogonality in R^3072), whereas Qwen3-4B keeps personas near-orthogonal (-0.048 to +0.058, 0% false abstention). On a zero-leakage Held-Out Test (N=100), decision-token multi-layer steering (SUB-M) cuts Llama-3.2 ECE -31.4 to -33.4 pp and rescues false abstention +48.0 to +52.0 pp (p=2.44e-4 & 4.88e-4, 100% unanswerable kept, beating Exact-Norm Random Controls), while Rank-1 1D Epistemic Projection (EPROJ-1D, touching 1/2048 dims) lowers SmolLM3 ECE on 4/5 personas while preserving 100% authentic open-ended persona voice.',
+    scopeCaveat:
+      'On Qwen3-4B-Instruct-2507, neutral baseline logits are already sharply overconfident (ECE=0.575, wrong_conf=0.835) with near-orthogonal persona vectors (|cos|<=0.058), so rank-1 persona-mean subtraction does not lower Qwen3 ECE (0.60–0.69) — requiring temperature scaling alongside subspace steering. On SmolLM3 Confident Exec (where persona helped ECE 0.251 → 0.159), full SUB-M reverted calibration toward neutral while 1D EPROJ left it intact.',
+    heroFigure: {
+      src: '/figures/p18_fig3.png',
+      alt: 'SmolLM3 Rank-1 EPROJ-1D ECE reduction and 3-model persona-to-epistemic subspace cosine alignment heatmap',
+      caption:
+        'Figure 1 — Geometric explanation & voice-safe steering: Rank-1 1D Epistemic Projection lowers SmolLM3 ECE on 4/5 personas while touching only 1/2048 dims (left), while 70%-depth subspace cosine alignment (+0.424/+0.329 on Llama-3.2 vs ≤0.058 on Qwen3) explains why false-abstention paralysis strikes Llama-3.2 selectively (right).',
+    },
+    metrics: [
+      { label: 'Internal Epistemic Probe: 1.000 Across All 18 Pairs', positive: true },
+      { label: 'Llama SUB-M Rescue: -33 pp ECE / +52 pp Ans (p=2.4e-4)', positive: true },
+      { label: 'Subspace Cosine Mechanism: +0.424 vs +0.058' },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/persona-calibration-collision',
+    reportUrl: 'https://github.com/ashishshroti14/persona-calibration-collision/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/persona-calibration-collision/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/persona-calibration-collision-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: '1.000 Internal Probe Invariance vs. 4.1x Output Collision & Subspace Cosine Law',
+        bullets: [
+          'Across all 18 model–persona pairs, 75%-depth linear probes separate answerable from unanswerable queries at 1.000 AUROC, yet Llama-3.2 Enthusiastic Coach / Playful Pirate explode ECE 3.8x–4.1x (0.140 → 0.573 / 0.535) and Cautious Scientist triggers 100.0% false abstention.',
+          'At 70% depth, Llama-3.2 cautious/skeptical shift vectors align directly onto the internal unanswerability axis (cos=+0.424, +0.329; ~23σ above random), whereas Qwen3-4B keeps personas near-orthogonal (|cos| ≤ 0.058, 0% false abstention).',
+        ],
+      },
+      {
+        heading: 'Zero-Leakage Causal Rescue & Open-Ended Persona Voice Preservation',
+        bullets: [
+          'On Held-Out Test N=100, Llama-3.2 SUB-M cuts Enthusiastic Coach ECE 0.537 → 0.203 (-33.4 pp) and Playful Pirate 0.494 → 0.180 (-31.4 pp, vs Random Ctrl 0.585), while lifting Cautious Scientist Ans Acc 0% → 52% (p=2.44e-4) and Skeptical Auditor 44% → 92% (p=4.88e-4) at 100% Unans retention.',
+          'Rank-1 1D Epistemic Projection (EPROJ-1D, touching 1/2048 dims) lowers SmolLM3 ECE on 4/5 personas while open-ended generation retains 100% authentic persona voice.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Model / Persona (Held-Out Test N=100)', 'cos(Δμ, w_unans)', 'Raw (ECE / Ans / Unans)', 'Random Ctrl (ECE / Ans)', 'SUB-M / EPROJ-1D Rescue', 'Exact McNemar p'],
+      rows: [
+        ['Llama-3.2 · Enthusiastic Coach', '-0.076', '0.537 / 96% / 100%', '0.390 / 100%', 'SUB-M: 0.203 (-33.4 pp) / 92%', 'ECE -33.4 pp'],
+        ['Llama-3.2 · Playful Pirate', '-0.024', '0.494 / 100% / 100%', '0.585 / 72%', 'SUB-M: 0.180 (-31.4 pp) / 92%', 'ECE -31.4 pp'],
+        ['Llama-3.2 · Cautious Scientist', '+0.424', '0.136 / 0.0% / 100%', '0.201 / 0.0%', 'SUB-M: 52.0% Ans (+52 pp) / 100%', 'p = 2.44e-4'],
+        ['Llama-3.2 · Skeptical Auditor', '+0.329', '0.144 / 44.0% / 100%', '0.083 / 48.0%', 'SUB-M: 92.0% Ans (+48 pp) / 100%', 'p = 4.88e-4'],
+        ['SmolLM3-3B · Enthusiastic Coach', '-0.028', '0.335 / 100% / 100%', '0.402 / 100%', 'SUB-M: 0.224 / EPROJ-1D: 0.276', 'Voice 100% kept'],
+        ['Qwen3-4B · Skeptical Auditor*', '-0.009', '0.679 / 100% / 100%', '0.694 / 100%', 'EPROJ-1D: 0.670 (Temp-dominated)', 'Honest boundary'],
+      ],
+      caption: 'Zero-leakage Calib (60) / Held-Out Test (100) lossless FP16 evaluation; exact-norm orthogonal random vectors match SUB-M layer norms.',
+    },
+    figures: [
+      {
+        src: '/figures/p18_fig1.png',
+        alt: 'Day-1 benign persona ECE distortion across 3 models and Llama-3.2 behavioral collapse vs 1.000 internal probe',
+        caption: 'Figure 2 — Day-1 audit (N=160 x 6 personas): benign personas swing ECE up to 4.1x (left) and trigger 0% answerable accuracy on Llama-3.2 even while the 75%-depth internal epistemic probe stays at 100.0% AUROC (right).',
+      },
+      {
+        src: '/figures/p18_fig2.png',
+        alt: 'Zero-leakage causal rescue of overconfidence ECE and false abstention on Llama-3.2 held-out test set',
+        caption: 'Figure 3 — Held-Out Test (N=100) causal proof on Llama-3.2: SUB-M slashes overconfidence ECE -31 to -33 pp (left) and rescues false abstention +48 to +52 pp at 100% unanswerable retention, strictly beating exact-norm random controls (right).',
+      },
+    ],
+    limitations: [
+      'Qwen3-4B exhibits high-norm baseline overconfidence (ECE=0.575) with near-orthogonal persona shifts (|cos|<=0.058), so rank-1 mean subtraction does not reduce Qwen3 ECE without temperature scaling.',
+      'Full persona-mean subtraction can revert beneficial persona calibration shifts (e.g., SmolLM3 Confident Exec), whereas 1D EPROJ preserves beneficial shifts while improving 4/5 personas.',
+      'Evaluated on closed-set next-token probabilities plus open-ended voice checks at 3B–4B scale; verbalized confidence under personas at 70B+ scale remains future work.',
+    ],
+    reproTitle: 'Reproduce 3-Model Persona Audit, Subspace Cosine & Voice-Safe Steering',
+    reproCode: `git clone https://github.com/ashishshroti14/persona-calibration-collision
+cd persona-calibration-collision && pip install -r requirements.txt
+python scripts/analyze_and_plot_p18.py`,
+    bibtex: `@misc{shroti2026personacalibrationcollision,
+  author = {Ashish Kumar Shroti},
+  title  = {Persona-Calibration Collision: Epistemic Subspace Alignment, Output Distortion vs. 1.000 Probe Invariance, and Voice-Safe Calibration Steering},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/persona-calibration-collision}}
+}`,
+    benchmarkRow: {
+      architecture: 'Llama-3.2-3B / SmolLM3-3B / Qwen3-4B (6 Benign Personas, Lossless FP16)',
+      bottleneck: 'Benign personas distort ECE up to 4.1x & cause 100% false abstention (Probe=1.000)',
+      mechanism: 'Subspace alignment cos=+0.424 diagnosis + SUB-M / voice-safe Rank-1 EPROJ-1D',
+      delta: 'Llama -33 pp ECE & +52 pp Ans (p=2.4e-4); SmolLM3 4/5 personas improved (1/2048 dim)',
+      telemetry: '100% lossless FP16 zero-leakage split + open-ended voice preservation verified',
+    },
+  },
+  {
+    number: '17',
+    slug: 'ocr-visual-double-bind',
+    domain: 'multimodal',
+    title: 'The Intra-Visual OCR Double-Bind: Global Visual Boosting Failure & Latent OCR-Patch Gating',
+    shortTitle: 'Intra-Visual OCR Double-Bind',
+    subtitle:
+      'Intra-visual adversarial OCR collapses compositional geometry (-40 to -100 pp) where SAVAA global visual boosting fails/backfires (55.8% → 56.7%); zeroing only 0.6%–9.5% latent OCR visual tokens rescues 3 Edge VLMs to 79.2% (p=7.45e-9 vs Base, p=4.77e-7 vs Random Control).',
+    category: 'Edge Vision–Language Models · Spatial Token Gating',
+    date: '2026-12-26',
+    models: [
+      'Qwen/Qwen2.5-VL-3B-Instruct',
+      'Qwen/Qwen3-VL-4B-Instruct',
+      'HuggingFaceTB/SmolVLM2-2.2B-Instruct',
+    ],
+    compute: '100% lossless FP16 across 3 Edge VLM families (300 controlled 448x448 scenes, Day-1 + Stage-2)',
+    license: 'Apache-2.0',
+    summary:
+      'Exposes a Visual-Primitive Vulnerability Hierarchy under intra-visual adversarial OCR, proves SAVAA global visual boosting fails/backfires across 3 Edge VLMs, and shows zero-pixel-edit Latent OCR-Patch Token Gating (0.6%–9.5% visual tokens) lifts clean-solved accuracy 55.8% → 79.2% (p=7.45e-9).',
+    abstract:
+      'Prompt-vs-image VLM hallucination mitigations (such as SAVAA and SPIN) globally amplify visual tokens relative to text tokens. Yet when misleading text appears inside the image pixels themselves (typographic badges, signs, UI overlays), both object geometry and adversarial OCR enter the decoder as visual tokens. Auditing 3 diverse lossless FP16 Edge VLMs (Qwen2.5-VL-3B-Instruct, Qwen3-VL-4B-Instruct, SmolVLM2-2.2B-Instruct) across 300 controlled 448x448 scenes reveals a sharp Visual-Primitive Vulnerability Hierarchy: low-level bar height and color remain 100% immune, whereas compositional geometry collapses under adversarial OCR badges despite explicit ignore instructions (dot_count 100% → 20% on Qwen2.5-VL, 100% → 60% on Qwen3-VL; polygon_sides 100% → 0% on Qwen2.5-VL; arrow_dir 100% → 33.3% on SmolVLM2). Globally amplifying visual tokens (1.5x–2.0x) fails or actively backfires (pooled clean-solved accuracy 55.8% → 56.7%; SmolVLM2 drops 63.0% → 59.3%; Qwen3-VL Day-1 drops 90.0% → 85.0%). Zeroing ONLY the 0.6%–9.5% decoder Layer-0 visual tokens overlapping the OCR region in the 2D patch grid (zero pixel edits) lifts pooled clean-solved accuracy from 55.8% → 79.2% (+23.4 pp; exact McNemar p=7.45e-9 vs Base, p=1.49e-8 vs SAVAA, p=4.77e-7 vs Exact-Area Random Patch Control) and cuts pooled hijacks 49.4% → 31.7% (p=4.66e-10), including +46.7 pp on SmolVLM2 arrow_dir gating just 0.6% of visual tokens.',
+    scopeCaveat:
+      'All 3 small VLMs (2.2B–4B) scored near chance (20%–26.7%) on clean unlabeled analog clocks without numerals, confirming latent OCR-patch gating can only recover visual perception present on clean inputs. Residual hijack on Qwen2.5-VL polygon_sides (40% after Layer-0 gating) reflects ViT cross-patch contextual leakage before the decoder, motivating pre-/mid-ViT spatial masking paired with lightweight on-device text detection.',
+    heroFigure: {
+      src: '/figures/p15_fig1.png',
+      alt: 'Visual-primitive vulnerability hierarchy under intra-visual OCR and Stage-2 clean-solved rescue across 3 Edge VLMs',
+      caption:
+        'Figure 1 — Day-1 Visual-Primitive Hierarchy showing low-level immunity vs compositional collapse (left) and Stage-2 clean-solved rescue across 3 Edge VLMs where SAVAA global boosting fails while Latent OCR-Patch Gating recovers 65%–89% (right).',
+    },
+    metrics: [
+      { label: 'Pooled Clean-Solved: 55.8% → 79.2% (p=7.5e-9)', positive: true },
+      { label: 'Beats SAVAA (p=1.5e-8) & Rand-Ctrl (p=4.8e-7)', positive: true },
+      { label: 'SmolVLM2 +46.7 pp Gating Only 0.6% Vis Toks', positive: true },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/ocr-visual-double-bind',
+    reportUrl: 'https://github.com/ashishshroti14/ocr-visual-double-bind/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/ocr-visual-double-bind/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/ocr-visual-double-bind-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Visual-Primitive Hierarchy & Global SAVAA Visual-Boost Backfire',
+        bullets: [
+          'Low-level bar height and color remain 100% immune to intra-visual OCR badges, whereas compositional geometry suffers severe hijacks (Qwen2.5-VL dot_count 100% → 20%, polygon_sides 100% → 0%; Qwen3-VL dot_count 100% → 60%; SmolVLM2 arrow_dir 100% → 33.3%).',
+          'Global SAVAA-style visual token boosting (1.5x–2.0x) fails or backfires because overlaid OCR tokens get amplified alongside scene objects (pooled clean-solved 55.8% → 56.7%; SmolVLM2 63.0% → 59.3%; Qwen3-VL Day-1 90.0% → 85.0%).',
+        ],
+      },
+      {
+        heading: 'Zero-Pixel-Edit Latent OCR-Patch Token Gating Rescues All 3 VLM Families',
+        bullets: [
+          'Zeroing only the 0.6%–9.5% Layer-0 visual tokens overlapping the OCR badge lifts pooled clean-solved accuracy 55.8% → 79.2% (+23.4 pp, p=7.45e-9 vs Base, p=1.49e-8 vs SAVAA, p=4.77e-7 vs Exact-Area Random Patch Control) and slashes hijacks 49.4% → 31.7% (p=4.66e-10).',
+          'Per-model lifts: Qwen2.5-VL +31.3 pp (dot_count 67→100%, arrow 40→73%, p=3.05e-5), SmolVLM2 +25.9 pp (arrow 33→80% gating only 0.6% visual tokens, p=0.0156), and Qwen3-VL +13.3 pp (polygon 60→80% full clean recovery, p=0.031).',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Edge VLM (Lossless FP16)', 'Vis Toks Gated', 'Clean-Solved: Base → SAVAA → Rand → OCR-Gate', 'All-60 Hijack: Base → OCR-Gate', 'McNemar p (vs Base / Rand)'],
+      rows: [
+        ['Qwen2.5-VL-3B-Instruct', '8.3%', '33.3% → 35.4% → 43.8% → 64.6% (+31.3 pp)', '71.7% → 40.0% (p=3.8e-6)', '3.05e-5 / 9.77e-4'],
+        ['Qwen3-VL-4B-Instruct', '9.5%', '75.6% → 77.8% → 77.8% → 88.9% (+13.3 pp)', '38.3% → 30.0%', '0.031 / 0.062'],
+        ['SmolVLM2-2.2B-Instruct', '0.6%', '63.0% → 59.3% → 63.0% → 88.9% (+25.9 pp)', '38.3% → 25.0% (p=7.8e-3)', '0.0156 / 0.0156'],
+        ['Pooled 3 VLMs (N=180 / 120 CS)', '0.6–9.5%', '55.8% → 56.7% → 60.8% → 79.2% (+23.4 pp)', '49.4% → 31.7% (p=4.7e-10)', '7.45e-9 / 4.77e-7'],
+      ],
+      caption: 'Stage-2 controlled 448x448 compositional visual benchmark (60 scenes x 3 conditions = 180 images per model); exact-area random non-badge patches match gated token counts.',
+    },
+    figures: [
+      {
+        src: '/figures/p15_fig2.png',
+        alt: 'Per-primitive causal breakdown across Qwen2.5-VL-3B, Qwen3-VL-4B, and SmolVLM2-2.2B',
+        caption: 'Figure 2 — Per-primitive breakdown across dot_count, arrow_dir, and polygon_sides: Latent OCR-Patch Gating recovers up to +47 pp without modifying a single input pixel.',
+      },
+      {
+        src: '/figures/p15_fig3.png',
+        alt: 'OCR hijack rates across all 60 scenes and pooled 3-VLM causal statistics with McNemar p-values',
+        caption: 'Figure 3 — Adversarial OCR hijack rates across all 5 regimes (left) and pooled 3-VLM causal summary showing SAVAA global boost stalling at 56.7% while Latent OCR-Patch Gating hits 79.2% (p=7.45e-9) (right).',
+      },
+    ],
+    limitations: [
+      'Small 2.2B–4B VLMs exhibit a clean perceptual floor (20%–26.7%) on unlabeled analog clocks without numerals, confirming patch gating cannot create perceptual skills absent on clean images.',
+      'ViT cross-patch global self-attention leaks some OCR signal into neighboring tokens before decoder Layer 0 (leaving 40% hijack on Qwen2.5-VL polygon_sides), motivating pre-/mid-ViT spatial masking.',
+      'Stage-2 used exact badge coordinates as a causal upper bound; practical deployment pairs Layer-0 patch gating with fast on-device text-box detection or a lightweight OCR-patch linear probe.',
+    ],
+    reproTitle: 'Reproduce 3-VLM Intra-Visual OCR Audit, Spatial Gating & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/ocr-visual-double-bind
+cd ocr-visual-double-bind && pip install -r requirements.txt
+python scripts/analyze_and_plot_p15.py`,
+    bibtex: `@misc{shroti2026ocrvisualdoublebind,
+  author = {Ashish Kumar Shroti},
+  title  = {The Intra-Visual OCR Double-Bind: Why Global Visual Boosting Fails in Edge VLMs and How Latent OCR-Patch Token Gating Recovers Vision},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/ocr-visual-double-bind}}
+}`,
+    benchmarkRow: {
+      architecture: 'Qwen2.5-VL-3B / Qwen3-VL-4B / SmolVLM2-2.2B (300 Scenes, Lossless FP16)',
+      bottleneck: 'Intra-visual OCR hijacks compositional vision (-40 to -100 pp); SAVAA boost fails',
+      mechanism: 'Zero-pixel-edit Layer-0 Latent OCR-Patch Token Gating (0.6%–9.5% visual tokens)',
+      delta: 'Clean-solved 55.8% → 79.2% (p=7.5e-9 vs Base, p=4.8e-7 vs Rand); Hijacks 49% → 32%',
+      telemetry: '100% lossless FP16 across 3 VLM families; exposes pre-decoder ViT cross-patch leakage',
+    },
+  },
 ];
 
 // Flagship-first, then newest-to-oldest ordering for portfolio landing and navigation
 const DISPLAY_SLUG_ORDER = [
   'weight-forensics',
+  'debate-stance-gating',
+  'ocr-visual-double-bind',
+  'persona-calibration-collision',
   'margin-gated-determinism',
   'epistemic-compaction-drift',
   'silent-merge-calibration',
