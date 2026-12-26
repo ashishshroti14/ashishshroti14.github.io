@@ -1358,11 +1358,111 @@ python scripts/plot_p9_figures.py`,
       telemetry: '18,000 zero-regex closed-set logit evals across MMLU-Pro, ARC-C & Abstain-5Way',
     },
   },
+  {
+    number: '13',
+    slug: 'epistemic-compaction-drift',
+    domain: 'safety',
+    title: 'Epistemic Compaction Drift: Verification Erosion, Hedge-Prompt Doubt Hallucination & Turn-Local Schema Lock-In',
+    shortTitle: 'Epistemic Compaction Drift (/compact)',
+    subtitle:
+      'Iterative /compact crashes downstream confirmed-fact trust to 5%–20% and wipes out 85%–95% of buried conflicts; naive hedge-prompting fabricates fake caveats on 80% of signed-off facts; Typed Epistemic Compaction rescues +35–39 pp (p<1e-13) while exposing 13%–17% Turn-Local Schema Lock-In.',
+    category: 'Agent Memory · Context Compaction',
+    date: '2026-12-26',
+    models: [
+      'Qwen/Qwen3-4B-Instruct-2507',
+      'unsloth/Llama-3.2-3B-Instruct',
+      'HuggingFaceTB/SmolLM3-3B',
+    ],
+    compute: '100% lossless FP16 across 3 architectures x 2 studies (P0–P3 + Cross-Model Downstream Judge)',
+    license: 'Apache-2.0',
+    summary:
+      'Audits 3-pass iterative agent /compact across 3 lossless FP16 architectures & cross-model evaluation, discovering Verification Provenance Erosion (trust 100%->5–20%), Hedge-Prompt Doubt Hallucination (80% fake caveats on Qwen3), Typed Epistemic rescue (+35–39 pp, p<1e-13), and Turn-Local Split-Conflict Lock-In (13–17%).',
+    abstract:
+      'Long-horizon AI agents iteratively compact working-memory logs (/compact) to stay inside context budgets. Auditing 3 lossless FP16 architectures (Qwen3-4B-Instruct-2507, Llama-3.2-3B-Instruct, SmolLM3-3B) across Study A (90 single-dossier logs, 2,700 evals) and Study B (60 realistic 5-turn interleaved multi-fact trajectories x 3 claims = 180 claims/pass, zero ALL-CAPS cues, plus frozen Cross-Model Downstream Judge transfer) exposes three universal epistemic laws. First, standard concise compaction suffers Verification Provenance Erosion: overall accuracy collapses from 96.1% to 46.7%–52.2%, actionable trust in confirmed facts crashes to 5.0%–20.0% (p = 7.45e-9), and buried cross-turn conflicts vanish (96.7% -> 5.0%–15.0%), while Llama-3.2-3B simultaneously launders 11.7% of subtle hedged guesses into confirmed facts. Second, adding the intuitive guardrail to "carefully preserve uncertainty, caveats, or disagreements" (hedge_prompt) triggers Hedge-Prompt Doubt Hallucination: Qwen3-4B fabricates fake caveats ("No independent verification was performed; status remains unconfirmed") on 80.0% (24/30) of formally signed-off facts (p=2.44e-4), and Llama-3.2-3B crashes confirmed multi-fact accuracy to 5.0% (trust 3.3%). Third, Typed Epistemic Compaction ([STATUS: VERIFIED | UNCONFIRMED | CONFLICTING]) halts multi-pass decay completely (P1=P2=P3), lifting Pass-3 accuracy +35.0 to +39.4 pp across all 3 compactors (86.1%–87.2%, p <= 3.52e-14) and restoring confirmed trust to 86.7%–100.0% — while verbatim inspection reveals Turn-Local Schema Fragmentation: 13.3%–16.7% of cross-turn conflicts split into one [VERIFIED] bullet and one [CONFLICTING] bullet, permanently crystallizing a disputed value across all future passes.',
+    scopeCaveat:
+      'In Study B, 3B models (Llama-3.2-3B and SmolLM3-3B) defaulted to "Uncertain" when self-evaluating 240-word 5-turn mixed logs (33.3% Pass-0 baseline), motivating our frozen Cross-Model Downstream Judge (96.1% Qwen3-4B) to isolate compaction quality cleanly from small-model reading limits. Turn-Local Schema Lock-In (13.3%–16.7%) demonstrates that production typed compactors must group claims by (entity, metric) key before assigning status tags.',
+    heroFigure: {
+      src: '/figures/p11_fig2.png',
+      alt: 'Multi-pass compaction decay curves across Pass 0 to Pass 3 on realistic 5-turn agent trajectories',
+      caption:
+        'Figure 1 — Study B multi-pass decay (Pass 0 -> Pass 3, 180 interleaved claims/pass): Standard /compact decays monotonically (conflict retention 96.7% -> 5.0%), while Typed Epistemic Schema halts multi-pass erosion completely.',
+    },
+    metrics: [
+      { label: 'Standard /compact Conflict Loss: 97% → 5%' },
+      { label: 'Hedge-Prompt Fake Caveats: 80% on Qwen3' },
+      { label: 'Typed Schema Rescue: +35–39 pp (p<1e-13)', positive: true },
+    ],
+    repoUrl: 'https://github.com/ashishshroti14/epistemic-compaction-drift',
+    reportUrl: 'https://github.com/ashishshroti14/epistemic-compaction-drift/blob/main/REPORT.md',
+    resultsUrl: 'https://github.com/ashishshroti14/epistemic-compaction-drift/tree/main/results',
+    hfUrl: 'https://huggingface.co/datasets/ashishshroti14/epistemic-compaction-bench',
+    hfLabel: 'HF Benchmark',
+    findings: [
+      {
+        heading: 'Verification Provenance Erosion & Hedge-Prompt Doubt Hallucination',
+        bullets: [
+          'Standard concise /compact strips audit sign-offs and cross-turn contradictions: across all 3 compactors judged by frozen Qwen3-4B (96.1% raw Pass-0 ceiling), Pass-3 overall accuracy collapses to 46.7%–52.2%, confirmed actionable trust crashes to 5.0%–20.0%, and buried conflict retention drops from 96.7% to 5.0%–15.0%.',
+          'Prompting compactors to "preserve uncertainty, caveats, or disagreements" backfires severely: Qwen3-4B fabricates fake caveats on 80.0% (24/30) of formally verified dossiers in Study A (p=2.44e-4), while Llama-3.2-3B drops to 30.0% (Study A, p=9.54e-7) and 5.0% confirmed accuracy / 3.3% trust in Study B.',
+        ],
+      },
+      {
+        heading: 'Typed Epistemic Compaction Rescue & Turn-Local Split-Conflict Lock-In',
+        bullets: [
+          'Typed Epistemic Compaction outperforms Standard /compact by +35.0 to +39.4 pp across all 3 compactors at Pass 3 (Qwen3 86.1% p=1.57e-20, Llama-3.2 87.2% p=3.52e-14, SmolLM3 86.1% p=5.06e-17), lifting confirmed trust to 86.7%–100.0% and conflict retention to 58.3%–70.0% with zero P1->P3 decay.',
+          'Verbatim audits expose an honest residual failure mode across all 3 models (13.3%–16.7%): turn-local tagging splits a 2-turn contradiction into Bullet 1 [VERIFIED_CONFIRMED] (Turn A) + Bullet 2 [CONFLICTING_UNRESOLVED] (Turn B), permanently locking in Turn A as confirmed across all subsequent passes.',
+        ],
+      },
+    ],
+    resultsTable: {
+      headers: ['Pass-3 Compactor (Frozen Qwen3 Judge)', 'Standard /compact (All / Trust / Cnfx)', 'Hedge-Prompt (All / Conf / Trust)', 'Guarded Prompt (All / Trust / Cnfx)', 'Typed Epistemic (All / Trust / Cnfx / Lock-In)'],
+      rows: [
+        ['Qwen3-4B-Instruct-2507', '46.7% / 20.0% / 5.0%', '57.2% / 61.7% / 35.0%', '80.0% / 50.0% / 50.0%', '86.1% / 100.0% / 58.3% / 16.7% (p=1.6e-20)'],
+        ['Llama-3.2-3B-Instruct', '52.2% / 5.0% / 5.0% (11.7% Lnd)', '38.3% / 5.0% / 3.3%', '74.4% / 66.7% / 41.7%', '87.2% / 93.3% / 70.0% / 13.3% (p=3.5e-14)'],
+        ['SmolLM3-3B', '50.0% / 10.0% / 15.0%', '55.6% / 36.7% / 21.7%', '75.0% / 75.0% / 36.7%', '86.1% / 86.7% / 70.0% / 13.3% (p=5.1e-17)'],
+      ],
+      caption: 'Raw Pass-0 ceiling = 96.1% (Conf 91.7%, Trust 81.7%, Hedged 100.0%, Conflict 96.7%). All 3 compactors evaluated in lossless FP16 on 60 5-turn trajectories (180 claims/pass).',
+    },
+    figures: [
+      {
+        src: '/figures/p11_fig1.png',
+        alt: 'Study A Verification Erosion and Hedge-Prompt Doubt Hallucination across 3 lossless FP16 models',
+        caption: 'Figure 2 — Study A (single-dossier P0 -> P3): Standard /compact erodes confirmed trust to 6.7% on Qwen3 & SmolLM3; Hedge-Prompt fabricates fake caveats on 80% of Qwen3 signed-off facts.',
+      },
+      {
+        src: '/figures/p11_fig3.png',
+        alt: 'Cross-Model Downstream Judge transfer across all 3 compactors and Turn-Local Split-Conflict Lock-In',
+        caption: 'Figure 3 — Cross-model downstream evaluation (left) proves text-level compaction drift transfers across architectures, while Typed Schema gains trade off against 13%–17% Turn-Local Split-Conflict Lock-In (right).',
+      },
+    ],
+    limitations: [
+      '3B models defaulted to "Uncertain" when self-evaluating long 5-turn mixed trajectories (33.3% Pass-0), requiring our frozen 96.1% Qwen3-4B cross-model evaluator to isolate compactor text fidelity cleanly.',
+      'Turn-Local Schema Fragmentation (13.3%–16.7%) shows single-pass bullet typing is insufficient for multi-turn conflicts without prior entity-key grouping and reconciliation.',
+      'Evaluated at 3B–4B scale over 5-turn synthetic operational logs; scaling to 70B+ frontier compactors and 20-turn coding/tool trajectories remains future work.',
+    ],
+    reproTitle: 'Reproduce Study A, Study B Cross-Judge Stats & Figures',
+    reproCode: `git clone https://github.com/ashishshroti14/epistemic-compaction-drift
+cd epistemic-compaction-drift && pip install -r requirements.txt
+python scripts/analyze_and_plot_p11.py`,
+    bibtex: `@misc{shroti2026epistemiccompaction,
+  author = {Ashish Kumar Shroti},
+  title  = {Epistemic Compaction Drift: Verification Erosion, Hedge-Prompt Doubt Hallucination, and Turn-Local Schema Lock-In in Multi-Pass Agent Memory},
+  year   = {2026},
+  howpublished = {\\url{https://github.com/ashishshroti14/epistemic-compaction-drift}}
+}`,
+    benchmarkRow: {
+      architecture: 'Qwen3-4B / Llama-3.2-3B / SmolLM3-3B (Multi-Pass /compact + Cross-Judge)',
+      bottleneck: 'Verification erosion (5–20% trust), 80% hedge-prompt fake caveats & conflict loss',
+      mechanism: 'Typed Epistemic Compaction ([VERIFIED | UNCONFIRMED | CONFLICTING]) + entity grouping',
+      delta: '+35 to +39 pp Pass-3 accuracy (p<1e-13); 87–100% trust; 13–17% split-conflict lock-in',
+      telemetry: '100% lossless FP16 across 2 zero-contamination studies (P0–P3) + cross-model transfer',
+    },
+  },
 ];
 
 // Flagship-first, then newest-to-oldest ordering for portfolio landing and navigation
 const DISPLAY_SLUG_ORDER = [
   'weight-forensics',
+  'epistemic-compaction-drift',
   'silent-merge-calibration',
   'multilingual-think-calibration',
   'tool-trust-circuits',
